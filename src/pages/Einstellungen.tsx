@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase, fehlertext } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { ladeDesign, speichereDesign, type Design } from '../lib/theme'
@@ -56,6 +57,12 @@ export default function Einstellungen() {
           ))}
         </div>
       </section>
+
+      <Link to="/mehr/katalog" className="tile herb">
+        <span className="ico" aria-hidden>🏷️</span>
+        <span><b>Kategorien & Zutaten</b><small>Kategorien erweitern, Abteilungen und Vorrat festlegen</small></span>
+        <span className="badge">›</span>
+      </Link>
 
       {!laeuftAlsApp() && (
         <section className="card stack">
