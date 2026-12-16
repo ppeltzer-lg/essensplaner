@@ -10,7 +10,7 @@ function gruss() {
 
 const module = [
   { to: '/plan', ico: '📅', titel: 'Wochenplan', text: '5 Tage, passend zu euren Schichten', farbe: '' },
-  { to: '/rezepte', ico: '📖', titel: 'Rezepte', text: 'Eure Sammlung mit Aufwand und Portionen', farbe: 'herb' },
+  { to: '/rezepte', ico: '📖', titel: 'Rezepte', text: 'Eure Sammlung mit Aufwand und Portionen', farbe: 'herb', fertig: true },
   { to: '/einkauf', ico: '🛒', titel: 'Einkaufsliste', text: 'Entsteht automatisch aus dem Plan', farbe: 'saf' },
 ]
 
@@ -26,18 +26,18 @@ export default function Start() {
         <p>Was essen wir als Nächstes? Bald bekommt {haushalt ? `„${haushalt.name}“` : 'ihr'} hier jeden Tag drei passende Vorschläge.</p>
       </section>
 
-      <h2>Das kommt als Nächstes</h2>
+      <h2>Eure Module</h2>
       <div className="tiles">
         {module.map((m) => (
           <Link key={m.to} to={m.to} className={`tile ${m.farbe}`}>
             <span className="ico" aria-hidden>{m.ico}</span>
             <span><b>{m.titel}</b><small>{m.text}</small></span>
-            <span className="badge">bald</span>
+            <span className={`badge ${'fertig' in m ? 'neu' : ''}`}>{'fertig' in m ? 'neu' : 'bald'}</span>
           </Link>
         ))}
       </div>
 
-      <div className="ok">✓ Fundament steht: Anmeldung, gemeinsamer Haushalt und Datenbank sind bereit.</div>
+      <div className="ok">✓ Neu: Die Rezeptsammlung ist da – mit Foto, Kategorien und Portionen-Umrechner.</div>
     </main>
   )
 }

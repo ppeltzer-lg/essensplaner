@@ -10,7 +10,7 @@ Installierbar auf Android (Handy/Tablet) und nutzbar am PC.
 | Stufe | Modul | Stand |
 |---|---|---|
 | 1 | 0 Fundament: Gerüst, Login, Haushalt, Datenbank, installierbar | ✅ |
-| 1 | 1 Rezeptsammlung | ⏳ |
+| 1 | 1 Rezeptsammlung: Liste, Suche/Filter, Ansicht mit Portionen-Umrechner, Formular, Foto, Kategorien | ✅ |
 | 1 | 2 Wochenplaner | ⏳ |
 | 1 | 3 Einkaufsliste | ⏳ |
 | 2 | 4 Bewertungen · 5 KI · 6 Gesundheit | später |
@@ -25,6 +25,9 @@ genau einmal, in Nummernfolge, im Supabase **SQL Editor** ausgeführt.
   ihre Daten sehen; nicht angemeldete Besucher sehen gar nichts.
 - Haushalt anlegen bzw. per **Einladungscode** beitreten geht nur über die Funktionen
   `haushalt_anlegen` und `haushalt_beitreten`.
+- Modul 1 (`0002_rezeptsammlung.sql`): `kategorien` (feste Kategorien, pro Haushalt erweiterbar),
+  `rezept_kategorien`, Foto-Ablage `rezeptfotos` (privat), Funktion `rezept_speichern(jsonb)`.
+- `supabase/daten/startpaket.sql` spielt die ersten Rezepte ein (überspringt vorhandene).
 - Tabellen: `haushalte`, `mitglieder`, `abteilungen`, `zutaten` (zentraler Katalog, mit
   `grundvorrat`), `rezepte`, `rezept_zutaten`, `plan_eintraege`, `einkaufsposten`
   (mit Herkunft `plan_eintrag_id`).
