@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
-import { AUFWAND, GRUPPEN, UMFANG, ladeRezept, loescheRezept, mengeText, zeitText, type Rezept, type RezeptZutat } from '../lib/rezepte'
+import { AUFWAND, GRUPPEN, MAHLZEITEN, UMFANG, ladeRezept, loescheRezept, mengeText, zeitText, type Rezept, type RezeptZutat } from '../lib/rezepte'
 import { useStammdaten } from '../lib/stammdaten'
 import { fehlertext } from '../lib/supabase'
 
@@ -60,12 +60,13 @@ export default function RezeptAnsicht() {
   return (
     <main className="page rezeptseite">
       <div className="titelbild">
-        <RezeptBild pfad={r.foto_url} name={r.name} emoji={gerichtEmoji(r.name, kats.map((k) => k.name))} gross />
+        <RezeptBild pfad={r.foto_url} name={r.name} emoji={gerichtEmoji(r.name, kats.map((k) => k.name), r.mahlzeit)} gross />
         <Link to="/rezepte" className="rundknopf zurueck" aria-label="Zurück zur Sammlung">←</Link>
         <Link to={`/rezepte/${r.id}/bearbeiten`} className="rundknopf bearbeiten" aria-label="Bearbeiten">✎</Link>
       </div>
 
       <div className="stack-s">
+        {(() => { const m = MAHLZEITEN.find((x) => x.id === r.mahlzeit)!; return <p className="kicker">{m.ico} {m.text}</p> })()}
         <h1>{r.name}</h1>
         {r.beschreibung && <p className="muted">{r.beschreibung}</p>}
       </div>

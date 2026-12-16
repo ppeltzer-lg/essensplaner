@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import { useAuth } from '../lib/auth'
 import {
-  AUFWAND, EINHEITEN, GRUPPEN, UMFANG, ladeFotoHoch, ladeRezept, loescheFoto, normal, speichereRezept, verkleinereFoto,
-  type Aufwand, type RezeptEingabe, type Umfang,
+  AUFWAND, EINHEITEN, GRUPPEN, MAHLZEITEN, UMFANG, ladeFotoHoch, ladeRezept, loescheFoto, normal, speichereRezept, verkleinereFoto,
+  type Aufwand, type Mahlzeit, type RezeptEingabe, type Umfang,
 } from '../lib/rezepte'
 import { stammdatenNeuLaden, useStammdaten } from '../lib/stammdaten'
 import { supabase, fehlertext } from '../lib/supabase'
@@ -43,6 +43,7 @@ export default function RezeptFormular() {
   const [laedt, setLaedt] = useState(Boolean(id))
   const [name, setName] = useState('')
   const [beschreibung, setBeschreibung] = useState('')
+  const [mahlzeit, setMahlzeit] = useState<Mahlzeit>('hauptgericht')
   const [aufwand, setAufwand] = useState<Aufwand>('mittel')
   const [umfang, setUmfang] = useState<Umfang>('vollwertig')
   const [aufwaermbar, setAufwaermbar] = useState(false)
@@ -73,7 +74,7 @@ export default function RezeptFormular() {
     if (!id) return
     ladeRezept(id).then((r) => {
       if (!r) { setFehler('Rezept nicht gefunden.'); return }
-      setName(r.name); setBeschreibung(r.beschreibung ?? ''); setAufwand(r.aufwand); setUmfang(r.umfang)
+      setName(r.name); setBeschreibung(r.beschreibung ?? ''); setMahlzeit(r.mahlzeit); setAufwand(r.aufwand); setUmfang(r.umfang)
       setAufwaermbar(r.aufwaermbar); setZeit(r.zeit_minuten ? String(r.zeit_minuten) : '')
       setRuhe(r.ruhezeit_minuten ? String(r.ruhezeit_minuten) : ''); setPortionen(r.grundportionen)
       setQuelle(r.quelle ?? ''); setKategorien(r.kategorien); setSchlagworte(r.schlagworte); setFotoPfad(r.foto_url)
@@ -143,7 +144,7 @@ export default function RezeptFormular() {
       if (neuesFoto) hochgeladen = await ladeFotoHoch(haushalt.id, neuesFoto)
       const foto = hochgeladen ?? (fotoWeg ? null : fotoPfad)
       const eingabe: RezeptEingabe = {
-        id: id ?? null, name: name.trim(), beschreibung, foto_url: foto, aufwand, umfang, aufwaermbar,
+        id: id ?? null, name: name.trim(), beschreibung, foto_url: foto, mahlzeit, aufwand, umfang, aufwaermbar,
         zeit_minuten: zahl(zeit) ? Math.round(zahl(zeit)!) : null,
         ruhezeit_minuten: zahl(ruhe) ? Math.round(zahl(ruhe)!) : null,
         grundportionen: portionen, quelle, kategorien,
@@ -187,7 +188,7 @@ export default function RezeptFormular() {
         <section className="card stack fotokarte">
           <div className="fotobuehne">
             <RezeptBild pfad={fotoWeg ? null : fotoPfad} vorschau={vorschau} name={name || 'Rezept'}
-              emoji={gerichtEmoji(name, kategorieNamen)} gross />
+              emoji={gerichtEmoji(name, kategorieNamen, mahlzeit)} gross />
             {fotoArbeit && <div className="fotolaedt"><div className="spinner klein" /></div>}
           </div>
           <div className="row">
@@ -213,6 +214,17 @@ export default function RezeptFormular() {
             <label htmlFor="beschr">Kurzbeschreibung <span className="muted">(optional)</span></label>
             <input id="beschr" className="input" value={beschreibung} onChange={(e) => setBeschreibung(e.target.value)}
               placeholder="z. B. fruchtig, mild, Kinder lieben es" />
+          </div>
+
+          <div className="field">
+            <label>Mahlzeit</label>
+            <div className="segmented vier" role="group" aria-label="Mahlzeit">
+              {MAHLZEITEN.map((m) => (
+                <button key={m.id} type="button" aria-pressed={mahlzeit === m.id} onClick={() => setMahlzeit(m.id)}>
+                  <span aria-hidden>{m.ico}</span> {m.text}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="field">

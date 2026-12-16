@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
-import { AUFWAND, GRUPPEN, ladeRezepte, normal, zeitText, type Aufwand, type RezeptKurz } from '../lib/rezepte'
+import { AUFWAND, GRUPPEN, MAHLZEITEN, ladeRezepte, normal, zeitText, type Aufwand, type Mahlzeit, type RezeptKurz } from '../lib/rezepte'
 import { useStammdaten } from '../lib/stammdaten'
 import { fehlertext } from '../lib/supabase'
 
 const FILTER_KEY = 'essensplaner-rezeptfilter'
 
-type Filter = { suche: string; aufwand: Aufwand[]; kategorien: string[] }
+type Filter = { suche: string; mahlzeit: Mahlzeit | null; aufwand: Aufwand[]; kategorien: string[] }
 
 function ladeFilter(): Filter {
-  try { return { suche: '', aufwand: [], kategorien: [], ...JSON.parse(sessionStorage.getItem(FILTER_KEY) ?? '{}') } }
-  catch { return { suche: '', aufwand: [], kategorien: [] } }
+  try { return { suche: '', mahlzeit: null, aufwand: [], kategorien: [], ...JSON.parse(sessionStorage.getItem(FILTER_KEY) ?? '{}') } }
+  catch { return { suche: '', mahlzeit: null, aufwand: [], kategorien: [] } }
 }
 
 export default function Rezepte() {
@@ -36,6 +36,7 @@ export default function Rezepte() {
       if (g) jeGruppe.set(g, (jeGruppe.get(g) ?? new Set()).add(id))
     }
     return rezepte.filter((r) => {
+      if (filter.mahlzeit && r.mahlzeit !== filter.mahlzeit) return false
       if (filter.aufwand.length && !filter.aufwand.includes(r.aufwand)) return false
       for (const ids of jeGruppe.values()) if (!r.kategorien.some((k) => ids.has(k))) return false
       if (!q) return true
@@ -66,6 +67,17 @@ export default function Rezepte() {
           aria-expanded={panel} aria-label="Filter">
           ⚙︎{anzahlFilter > 0 && <b>{anzahlFilter}</b>}
         </button>
+      </div>
+
+      <div className="reiter" role="group" aria-label="Mahlzeit">
+        <button type="button" aria-pressed={!filter.mahlzeit} onClick={() => setFilter({ ...filter, mahlzeit: null })}>Alle</button>
+        {MAHLZEITEN.map((m) => (
+          <button key={m.id} type="button" aria-pressed={filter.mahlzeit === m.id}
+            onClick={() => setFilter({ ...filter, mahlzeit: filter.mahlzeit === m.id ? null : m.id })}>
+            <span aria-hidden>{m.ico}</span>{m.mehrzahl}
+            {rezepte && <small>{rezepte.filter((r) => r.mahlzeit === m.id).length}</small>}
+          </button>
+        ))}
       </div>
 
       <div className="chips scroll" role="group" aria-label="Aufwand">
@@ -100,7 +112,7 @@ export default function Rezepte() {
           ))}
           <div className="row">
             <button type="button" className="btn ghost" style={{ flex: 1 }}
-              onClick={() => setFilter({ suche: '', aufwand: [], kategorien: [] })}>Zurücksetzen</button>
+              onClick={() => setFilter({ suche: '', mahlzeit: null, aufwand: [], kategorien: [] })}>Zurücksetzen</button>
             <button type="button" className="btn" style={{ flex: 1 }} onClick={() => setPanel(false)}>
               {treffer.length} anzeigen
             </button>
@@ -133,7 +145,7 @@ export default function Rezepte() {
           return (
             <Link key={r.id} to={`/rezepte/${r.id}`} className="rezeptkarte" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
               <div className="bildrahmen">
-                <RezeptBild pfad={r.foto_url} name={r.name} emoji={gerichtEmoji(r.name, kats)} />
+                <RezeptBild pfad={r.foto_url} name={r.name} emoji={gerichtEmoji(r.name, kats, r.mahlzeit)} />
                 <span className={`aufwandpunkt ${r.aufwand}`} title={AUFWAND[r.aufwand].text} />
               </div>
               <div className="karteninhalt">

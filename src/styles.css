@@ -372,3 +372,16 @@ form .segmented button { white-space: nowrap; font-size: 14.5px; padding: 10px 4
 .katalogliste li { flex-wrap: wrap; row-gap: 4px; padding: 8px 0; }
 .katalogliste .kname { flex: 1 1 100%; white-space: normal; }
 .katalogliste .input.klein { flex: 1; max-width: none; }
+
+/* Mahlzeit-Reiter */
+.reiter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px; }
+.reiter::-webkit-scrollbar { display: none; }
+.reiter button {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+  padding: 9px 14px; border-radius: 14px; background: var(--chip); color: var(--soft);
+  font-family: var(--head); font-weight: 700; font-size: 15px; transition: background .15s, color .15s;
+}
+.reiter button small { font-family: var(--body); font-size: 12px; opacity: .7; }
+.reiter button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+form .segmented.vier { flex-wrap: wrap; }
+form .segmented.vier button { flex: 1 1 45%; }
