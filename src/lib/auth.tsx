@@ -25,11 +25,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const ladeHaushalt = useCallback(async (s: Session | null) => {
     if (!s) { setHaushalt(null); setMitglieder([]); return }
-    const { data: h } = await supabase.from('haushalte').select('id, name, einladungscode').maybeSingle()
+    const merk = `essensplaner-haushalt-${s.user.id}`
+    const { data: h, error } = await supabase.from('haushalte').select('id, name, einladungscode').maybeSingle()
+    if (error) {
+      // Kein Netz (z. B. im Supermarkt): mit dem zuletzt bekannten Haushalt weiterarbeiten
+      try {
+        const alt = JSON.parse(localStorage.getItem(merk) ?? 'null') as { haushalt: Haushalt; mitglieder: Mitglied[] } | null
+        if (alt) { setHaushalt(alt.haushalt); setMitglieder(alt.mitglieder); return }
+      } catch { /* nichts gemerkt */ }
+    }
     setHaushalt(h)
     if (h) {
       const { data: m } = await supabase.from('mitglieder').select('user_id, anzeigename').order('beigetreten_am')
       setMitglieder(m ?? [])
+      try { localStorage.setItem(merk, JSON.stringify({ haushalt: h, mitglieder: m ?? [] })) } catch { /* egal */ }
     } else setMitglieder([])
   }, [])
 

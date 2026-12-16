@@ -64,6 +64,12 @@ export default function Einstellungen() {
         <span className="badge">›</span>
       </Link>
 
+      <Link to="/mehr/salat" className="tile herb">
+        <span className="ico" aria-hidden>🥬</span>
+        <span><b>Beilagensalat</b><small>Eure Salat-Mischung für die Einkaufsliste</small></span>
+        <span className="badge">›</span>
+      </Link>
+
       {!laeuftAlsApp() && (
         <section className="card stack">
           <h2>Als App installieren</h2>
