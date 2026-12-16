@@ -11,6 +11,8 @@ import Rezepte from './pages/Rezepte'
 import RezeptAnsicht from './pages/RezeptAnsicht'
 import RezeptFormular from './pages/RezeptFormular'
 import Katalog from './pages/Katalog'
+import Plan from './pages/Plan'
+import Kalender from './pages/Kalender'
 
 function NochNichtEingerichtet() {
   return (
@@ -34,7 +36,8 @@ function Inhalt() {
     <div className="shell">
       <Routes>
         <Route path="/" element={<Start />} />
-        <Route path="/plan" element={<Bald ico="📅" titel="Wochenplan" text="Hier plant ihr bald 5 Tage im Voraus, mit Schicht, Aufwand und drei Vorschlägen pro Tag." />} />
+        <Route path="/plan" element={<Plan />} />
+        <Route path="/plan/kalender" element={<Kalender />} />
         <Route path="/rezepte" element={<Rezepte />} />
         <Route path="/rezepte/neu" element={<RezeptFormular />} />
         <Route path="/rezepte/:id" element={<RezeptAnsicht />} />
