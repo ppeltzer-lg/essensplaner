@@ -4,7 +4,6 @@ import { istEingerichtet } from './lib/supabase'
 import Anmelden from './pages/Anmelden'
 import HaushaltEinrichten from './pages/HaushaltEinrichten'
 import Start from './pages/Start'
-import Bald from './pages/Bald'
 import Einstellungen from './pages/Einstellungen'
 import Navigation from './components/Navigation'
 import Rezepte from './pages/Rezepte'
@@ -13,6 +12,8 @@ import RezeptFormular from './pages/RezeptFormular'
 import Katalog from './pages/Katalog'
 import Plan from './pages/Plan'
 import Kalender from './pages/Kalender'
+import Einkauf from './pages/Einkauf'
+import SalatMischung from './pages/SalatMischung'
 
 function NochNichtEingerichtet() {
   return (
@@ -43,7 +44,8 @@ function Inhalt() {
         <Route path="/rezepte/:id" element={<RezeptAnsicht />} />
         <Route path="/rezepte/:id/bearbeiten" element={<RezeptFormular key="bearbeiten" />} />
         <Route path="/mehr/katalog" element={<Katalog />} />
-        <Route path="/einkauf" element={<Bald ico="🛒" titel="Einkaufsliste" text="Die Liste entsteht später automatisch aus eurem Wochenplan, sortiert nach Abteilungen." />} />
+        <Route path="/einkauf" element={<Einkauf />} />
+        <Route path="/mehr/salat" element={<SalatMischung />} />
         <Route path="/mehr" element={<Einstellungen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

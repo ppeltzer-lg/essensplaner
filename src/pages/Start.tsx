@@ -14,7 +14,7 @@ function gruss() {
 const module = [
   { to: '/plan', ico: '📅', titel: 'Wochenplan', text: '5 Tage, passend zu euren Schichten', farbe: '', fertig: true },
   { to: '/rezepte', ico: '📖', titel: 'Rezepte', text: 'Eure Sammlung mit Aufwand und Portionen', farbe: 'herb', fertig: true },
-  { to: '/einkauf', ico: '🛒', titel: 'Einkaufsliste', text: 'Entsteht automatisch aus dem Plan', farbe: 'saf' },
+  { to: '/einkauf', ico: '🛒', titel: 'Einkaufsliste', text: 'Entsteht automatisch aus dem Plan', farbe: 'saf', fertig: true },
 ]
 
 export default function Start() {
@@ -68,7 +68,7 @@ export default function Start() {
         ))}
       </div>
 
-      <div className="ok">✓ Neu: Der Wochenplan ist da – mit Schichten, drei Vorschlägen pro Tag und Doppelportion.</div>
+      <div className="ok">✓ Neu: Die Einkaufsliste ist da – automatisch aus dem Plan, live auf beiden Handys und auch ohne Netz.</div>
     </main>
   )
 }

@@ -574,3 +574,103 @@ form .segmented.vier button { flex: 1 1 45%; }
 .kt-essen { font-size: 14px; line-height: 1; }
 .kzaehler { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .kzaehler .pille { font-size: 14px; padding: 4px 12px; border-radius: 99px; }
+
+/* ---------- Einkaufsliste ---------- */
+.netz {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px;
+  font-size: 13px; font-weight: 800; background: var(--chip); color: var(--soft); margin-top: 4px;
+}
+.netz i { width: 8px; height: 8px; border-radius: 99px; background: currentColor; }
+.netz.live { background: var(--hbg); color: var(--herb); }
+.netz.live i { animation: puls 1.8s ease-in-out infinite; }
+.netz.offline { background: var(--sbg); color: var(--sink); }
+@keyframes puls { 0%, 100% { box-shadow: 0 0 0 0 currentColor; } 50% { box-shadow: 0 0 0 4px transparent; opacity: .6; } }
+.offlineband {
+  display: flex; gap: 10px; align-items: flex-start; background: var(--sbg); color: var(--sink);
+  border-radius: 16px; padding: 12px 14px; font-size: 15px; font-weight: 700;
+}
+.fortschritt div.balken { display: block; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.balken b { display: block; height: 100%; border-radius: 99px; background: var(--herb); transition: width .4s cubic-bezier(.2,.8,.2,1); }
+.hinzu { display: flex; gap: 10px; }
+.hinzu .btn { flex: none; width: 54px; padding: 0; font-size: 24px; }
+.leer h2, .fertigkarte h2 { font-size: 22px; }
+
+.abteilung { padding: 14px 14px 6px; }
+.abteilung h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin-bottom: 4px; }
+.abteilung h2 > span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: var(--chip); font-size: 19px; }
+.abteilung h2 small, .erl-kopf small {
+  margin-left: auto; font-size: 13px; font-weight: 800; color: var(--soft); background: var(--chip); padding: 2px 9px; border-radius: 99px;
+}
+.abteilung ul, .erledigt ul { list-style: none; margin: 0; padding: 0; }
+
+.ezeile { position: relative; border-bottom: 1px dashed var(--line); overflow: hidden; animation: rein .3s ease both; }
+.ezeile:last-child { border-bottom: 0; }
+.ez-hinten {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 16px;
+  background: var(--bbg); color: var(--bink); font-weight: 800; font-size: 14px; border-radius: 12px;
+}
+.ez-vorne { position: relative; display: flex; align-items: center; background: var(--card); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.ez-haupt {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 11px 2px; border: 0;
+  background: transparent; text-align: left; cursor: pointer;
+}
+.ez-kreis {
+  flex: none; width: 28px; height: 28px; border-radius: 99px; border: 2.5px solid var(--line); display: grid; place-items: center;
+  color: #fff; font-size: 14px; transition: background .2s, border-color .2s, transform .2s;
+}
+.ez-haupt:active .ez-kreis { transform: scale(.88); }
+.ez-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ez-text b { font-weight: 800; font-size: 16.5px; line-height: 1.25; }
+.ez-text small { color: var(--soft); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ez-menge {
+  flex: none; font-family: var(--head); font-weight: 700; font-size: 15px; color: var(--ink);
+  background: var(--chip); padding: 4px 10px; border-radius: 99px; max-width: 45%; text-align: right;
+}
+.ez-da {
+  flex: none; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; cursor: pointer;
+  font-size: 17px; opacity: .55; filter: grayscale(.4); transition: opacity .15s, background .15s;
+}
+.ez-da:hover { opacity: 1; background: var(--chip); filter: none; }
+.ezeile.gekauft .ez-kreis { background: var(--herb); border-color: var(--herb); }
+.ezeile.vorhanden .ez-kreis { background: var(--bbg); border-color: var(--bbg); }
+.ezeile.gekauft .ez-text b, .ezeile.vorhanden .ez-text b { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--soft); }
+.ezeile.gekauft .ez-menge, .ezeile.vorhanden .ez-menge { opacity: .55; }
+
+.vorratcheck { padding: 0; overflow: hidden; }
+.vorratcheck summary {
+  list-style: none; display: flex; align-items: center; gap: 14px; padding: 16px; cursor: pointer;
+}
+.vorratcheck summary::-webkit-details-marker { display: none; }
+.vc-ico { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: var(--sbg); }
+.vorratcheck summary b { font-family: var(--head); font-size: 17px; display: block; }
+.vorratcheck summary small { color: var(--soft); font-size: 14px; }
+.vc-pfeil { margin-left: auto; font-size: 22px; color: var(--soft); transition: transform .2s; }
+.vorratcheck[open] .vc-pfeil, .vc-pfeil.auf { transform: rotate(90deg); }
+.vorratcheck > p, .vorratcheck > .chips { padding: 0 16px; }
+.vorratcheck > .chips { padding-bottom: 16px; margin-top: 10px; }
+.vorratchip.an, .vorratchip[aria-pressed='true'] { background: var(--sbg); border-color: var(--saf); color: var(--sink); }
+
+.salatband {
+  display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--herb);
+  background: var(--hbg); border-radius: 16px; padding: 12px 14px; font-size: 15px; font-weight: 700;
+}
+.salatband > span:first-child { font-size: 22px; }
+.salatband b { white-space: nowrap; }
+
+.erledigt { display: flex; flex-direction: column; gap: 8px; }
+.erl-kopf {
+  display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; cursor: pointer;
+  font-family: var(--head); font-weight: 700; font-size: 18px; padding: 4px 2px; color: var(--ink);
+}
+.erl-kopf .vc-pfeil { margin-left: 4px; }
+.erledigt .card { padding: 4px 14px; animation: rein .25s ease both; }
+.tipp { margin-top: -4px; }
+
+/* Beilagensalat-Mischung */
+.salatliste { list-style: none; margin: 0; padding: 0; }
+.salatliste li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.salatliste li:last-child { border-bottom: 0; }
+.salatliste .input.menge { width: 78px; padding-right: 8px; }
+.salatliste li { flex-wrap: wrap; row-gap: 6px; }
+.salatliste .kname { flex: 1 1 100%; white-space: normal; }
+.salatliste select.input.klein { flex: 1; max-width: none; }
