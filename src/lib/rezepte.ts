@@ -6,6 +6,13 @@ export const EINHEITEN = ['g', 'kg', 'ml', 'l', 'Stück', 'EL', 'TL', 'Prise', '
 
 export type Aufwand = 'simpel' | 'mittel' | 'aufwaendig'
 export type Umfang = 'leicht' | 'vollwertig'
+export type Mahlzeit = 'hauptgericht' | 'fruehstueck' | 'snack' | 'getraenk'
+export const MAHLZEITEN: { id: Mahlzeit; text: string; mehrzahl: string; ico: string }[] = [
+  { id: 'hauptgericht', text: 'Hauptgericht', mehrzahl: 'Hauptgerichte', ico: '🍽️' },
+  { id: 'fruehstueck', text: 'Frühstück', mehrzahl: 'Frühstück', ico: '🥣' },
+  { id: 'snack', text: 'Snack', mehrzahl: 'Snacks', ico: '🍪' },
+  { id: 'getraenk', text: 'Getränk', mehrzahl: 'Getränke', ico: '🥤' },
+]
 export type Gruppe = 'basis' | 'eiweiss' | 'zubereitung' | 'gerichtsart'
 
 export const AUFWAND: Record<Aufwand, { text: string; ico: string }> = {
@@ -32,6 +39,7 @@ export type RezeptKurz = {
   id: string
   name: string
   foto_url: string | null
+  mahlzeit: Mahlzeit
   aufwand: Aufwand
   umfang: Umfang
   aufwaermbar: boolean
@@ -82,7 +90,7 @@ export async function ladeZutaten(): Promise<Zutat[]> {
 
 export async function ladeRezepte(): Promise<RezeptKurz[]> {
   const { data, error } = await supabase.from('rezepte')
-    .select('id, name, foto_url, aufwand, umfang, aufwaermbar, zeit_minuten, schlagworte, rezept_kategorien(kategorie_id), rezept_zutaten(zutaten(name))')
+    .select('id, name, foto_url, mahlzeit, aufwand, umfang, aufwaermbar, zeit_minuten, schlagworte, rezept_kategorien(kategorie_id), rezept_zutaten(zutaten(name))')
     .order('name')
   if (error) throw error
   return (data as unknown as (RezeptKurz & {
@@ -97,7 +105,7 @@ export async function ladeRezepte(): Promise<RezeptKurz[]> {
 
 export async function ladeRezept(id: string): Promise<Rezept | null> {
   const { data, error } = await supabase.from('rezepte')
-    .select(`id, name, beschreibung, foto_url, aufwand, umfang, aufwaermbar, zeit_minuten, ruhezeit_minuten,
+    .select(`id, name, beschreibung, foto_url, mahlzeit, aufwand, umfang, aufwaermbar, zeit_minuten, ruhezeit_minuten,
       grundportionen, schritte, schlagworte, quelle, rezept_kategorien(kategorie_id),
       rezept_zutaten(menge, einheit, notiz, position, zutaten(id, name, grundvorrat))`)
     .eq('id', id).maybeSingle()
@@ -136,6 +144,7 @@ export type RezeptEingabe = {
   name: string
   beschreibung: string
   foto_url: string | null
+  mahlzeit: Mahlzeit
   aufwand: Aufwand
   umfang: Umfang
   aufwaermbar: boolean

@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { fotoAdressen } from '../lib/rezepte'
 
 /** Ein Emoji, das grob zum Gericht passt – für den gezeichneten Teller */
-export function gerichtEmoji(name: string, kategorieNamen: string[] = []): string {
+export function gerichtEmoji(name: string, kategorieNamen: string[] = [], mahlzeit?: string): string {
   const regeln: [RegExp, string][] = [
+    [/saft|drink|smoothie|shake/, '🥤'], [/granola|müsli|porridge/, '🥣'], [/chiapudding|pudding/, '🍮'],
+    [/schnitten|riegel|kugeln|keks/, '🍫'], [/pfannkuchen|pancake/, '🥞'],
     [/suppe|eintopf/, '🍲'], [/curry/, '🍛'], [/salat/, '🥗'], [/pizza|flammkuchen/, '🍕'],
     [/burger|sandwich/, '🍔'], [/wrap|tortilla|taco|burrito/, '🌯'], [/naan|brot|gebäck/, '🫓'],
     [/nudel|pasta|spaghetti|penne|lasagne|gnocchi|spätzle/, '🍝'], [/reis|risotto|bowl/, '🍚'],
@@ -14,6 +16,9 @@ export function gerichtEmoji(name: string, kategorieNamen: string[] = []): strin
   for (const t of [name.toLowerCase(), kategorieNamen.join(' ').toLowerCase()]) {
     for (const [re, e] of regeln) if (re.test(t)) return e
   }
+  if (mahlzeit === 'getraenk') return '🥤'
+  if (mahlzeit === 'fruehstueck') return '🥣'
+  if (mahlzeit === 'snack') return '🍪'
   return '🍽️'
 }
 
