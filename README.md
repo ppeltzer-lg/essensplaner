@@ -1,4 +1,4 @@
-# 🍅 Unser Essensplaner
+# 🧑‍🍳 Küchenwichtel
 
 Web-App für unseren Haushalt: Wochenplan, Rezeptsammlung und Einkaufsliste.
 Installierbar auf Android (Handy/Tablet) und nutzbar am PC.

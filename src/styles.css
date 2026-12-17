@@ -77,9 +77,20 @@ button, input { font: inherit; color: inherit; }
 }
 .hero h1 { font-size: 32px; }
 .hero p { opacity: .92; margin-top: 8px; }
-.hero::after {
-  content: '🍅'; position: absolute; right: -10px; bottom: -22px; font-size: 110px; opacity: .18; transform: rotate(-12deg);
+.hero > :not(.wichtel) { position: relative; padding-right: 78px; }
+.wichtel { display: block; margin: 0 auto; height: auto; }
+.wichtel-hero {
+  position: absolute; right: -8px; bottom: -14px; width: 104px; margin: 0;
+  filter: drop-shadow(0 6px 10px rgba(80, 20, 5, .3)); transform: rotate(-6deg);
+  animation: wichtel-gucken 5s ease-in-out infinite;
 }
+.wichtel-auth { margin-bottom: 4px; animation: wichtel-gucken 5s ease-in-out infinite; }
+@keyframes wichtel-gucken {
+  0%, 70%, 100% { translate: 0 0; }
+  78% { translate: 0 6px; }
+  86% { translate: 0 -3px; }
+}
+@media (prefers-reduced-motion: reduce) { .wichtel-hero, .wichtel-auth { animation: none; } }
 
 /* ---------- Formulare ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; }
@@ -140,7 +151,6 @@ button, input { font: inherit; color: inherit; }
   background: radial-gradient(100% 60% at 50% 0%, var(--tsoft), var(--bg));
 }
 .auth .card { width: 100%; max-width: 420px; padding: 28px 22px; animation: rein .4s ease both; }
-.logo { width: 76px; height: 76px; border-radius: 22px; display: block; margin: 0 auto 14px; box-shadow: 0 12px 28px rgba(210, 63, 39, .3); }
 .center { text-align: center; }
 
 .spinner {

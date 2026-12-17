@@ -7,6 +7,7 @@ import {
 import { alsDatum, wochentag } from '../lib/plan'
 import { normal } from '../lib/rezepte'
 import { useEinkauf, type Verbindung } from '../lib/useEinkauf'
+import Wichtel from '../components/Wichtel'
 
 type Z = Zeile | EigeneZeile
 
@@ -166,7 +167,7 @@ export default function Einkauf() {
 
       {gesamt === 0 && (
         <div className="card center stack leer">
-          <span style={{ fontSize: 56 }} aria-hidden>🛒</span>
+          <Wichtel groesse={130} />
           <h2>Noch nichts zu kaufen</h2>
           <p className="muted">Sobald ihr im Wochenplan Gerichte auswählt, landen die Zutaten hier, passend zur Personenzahl und nach Abteilung sortiert.</p>
           <Link to="/plan" className="btn">📅 Zum Wochenplan</Link>

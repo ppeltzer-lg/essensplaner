@@ -167,7 +167,7 @@ export default function RezeptImport() {
 
       <section className="card stack-s tippkarte">
         <b>📲 Noch schneller vom Handy</b>
-        <p className="muted klein">In der Chefkoch-App oder im Browser auf <b>Teilen</b> tippen und den Essensplaner wählen. Das klappt, wenn die App auf dem Startbildschirm installiert ist.</p>
+        <p className="muted klein">In der Chefkoch-App oder im Browser auf <b>Teilen</b> tippen und den Küchenwichtel wählen. Das klappt, wenn die App auf dem Startbildschirm installiert ist.</p>
       </section>
     </main>
   )

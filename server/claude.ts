@@ -50,7 +50,7 @@ function schema(k: ImportKatalog) {
 }
 
 function anweisung(k: ImportKatalog): string {
-  return `Du liest Rezepte für die Essensplaner-App eines deutschen Haushalts aus und gibst sie strukturiert zurück.
+  return `Du liest Rezepte für die Küchenwichtel-App eines deutschen Haushalts aus und gibst sie strukturiert zurück.
 Antworte immer auf Deutsch. Übersetze fremdsprachige Rezepte.
 
 Zutaten:
