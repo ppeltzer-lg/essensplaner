@@ -75,7 +75,7 @@ export default function Einstellungen() {
           <h2>Als App installieren</h2>
           {kannInstallieren() ? (
             <>
-              <p className="muted">Dann liegt der Essensplaner wie eine normale App auf dem Startbildschirm.</p>
+              <p className="muted">Dann liegt der Küchenwichtel wie eine normale App auf dem Startbildschirm.</p>
               <button className="btn" onClick={installieren}>📲 Jetzt installieren</button>
             </>
           ) : (
