@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
+import BewertenKarte from '../components/BewertenKarte'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
+import { SterneAnzeige } from '../components/Sterne'
+import { ladeWertungen, wertungVon, type Wertung } from '../lib/bewertungen'
 import { useAuth } from '../lib/auth'
 import {
   SCHICHTEN, STANDARD_PERSONEN, VORAUSWAHL, alsDatum, ladePlan, ladeZuletzt, naechsteTage, plusTage, setzeTag,
@@ -32,6 +35,7 @@ export default function Plan() {
   const [plan, setPlan] = useState<Map<string, PlanEintrag> | null>(null)
   const [rezepte, setRezepte] = useState<RezeptKurz[] | null>(null)
   const [zuletzt, setZuletzt] = useState<Map<string, string>>(new Map())
+  const [wertungen, setWertungen] = useState<Map<string, Wertung>>(new Map())
   const [fehler, setFehler] = useState('')
   const [seeds, setSeeds] = useState<Record<string, number>>({})
   const [richtung, setRichtung] = useState(1)
@@ -41,8 +45,8 @@ export default function Plan() {
   const wisch = useRef<number | null>(null)
 
   useEffect(() => {
-    Promise.all([ladePlan(plusTage(tage[0], -14), plusTage(tage[4], 15)), ladeRezepte(), ladeZuletzt()])
-      .then(([p, r, z]) => { setPlan(new Map(p.map((e) => [e.datum, e]))); setRezepte(r); setZuletzt(z) })
+    Promise.all([ladePlan(plusTage(tage[0], -14), plusTage(tage[4], 15)), ladeRezepte(), ladeZuletzt(), ladeWertungen().catch(() => new Map())])
+      .then(([p, r, z, w]) => { setPlan(new Map(p.map((e) => [e.datum, e]))); setRezepte(r); setZuletzt(z); setWertungen(w) })
       .catch((e) => setFehler(fehlertext(e)))
   }, [tage])
 
@@ -82,9 +86,9 @@ export default function Plan() {
 
   const liste: Vorschlag[] = useMemo(() => {
     if (!plan || !rezepte || !daten) return []
-    return vorschlaege({ datum, eintrag: e, rezepte, plan, fenster: tage, zuletzt, kategorien: katMap, seed: seeds[datum] ?? 0 })
+    return vorschlaege({ datum, eintrag: e, rezepte, plan, fenster: tage, zuletzt, kategorien: katMap, wertungen, seed: seeds[datum] ?? 0 })
     // Nur bei geänderten Tageseinstellungen neu berechnen, nicht bei jeder Auswahl
-  }, [datum, e?.schicht, e?.aufwand, e?.umfang, e?.cheat_day, rezepte, daten, seeds[datum], zuletzt, katMap, plan === null])
+  }, [datum, e?.schicht, e?.aufwand, e?.umfang, e?.cheat_day, rezepte, daten, seeds[datum], zuletzt, katMap, wertungen, plan === null])
 
   const gewaehlt = e?.rezept_id ? rezeptVon.get(e.rezept_id) : undefined
   const resteQuelle = e?.reste_von ? [...(plan?.values() ?? [])].find((x) => x.id === e.reste_von) : undefined
@@ -159,6 +163,8 @@ export default function Plan() {
           <span aria-hidden>🗓️</span>Dienstplan
         </Link>
       </header>
+
+      <BewertenKarte onBewertet={() => ladeWertungen().then(setWertungen).catch(() => {})} />
 
       <nav className="tagesleiste" aria-label="Tage">
         {tage.map((d, i) => {
@@ -320,10 +326,13 @@ export default function Plan() {
                 </div>
                 <div className="v-text">
                   {'sammlung' in v ? <span className="v-eigen">📌 Eure Wahl</span>
-                    : v.art === 'lange'
-                      ? <span className="v-lange">✨ {v.zuletzt === 'noch nie geplant' ? 'Mal wieder was Neues' : 'Lange nicht gegessen'}</span>
-                      : <span className="v-eigen">★ Aus eurer Sammlung</span>}
+                    : v.art === 'neu'
+                      ? <span className="v-lange">✨ {v.zuletzt === 'noch nie geplant' ? 'Mal was Neues probieren' : 'Braucht noch Sterne'}</span>
+                      : v.art === 'lange'
+                        ? <span className="v-lange">✨ Lange nicht gegessen</span>
+                        : <span className="v-eigen">★ Aus eurer Sammlung</span>}
                   <h3 className="vname">{r.name}</h3>
+                  <SterneAnzeige w={wertungVon(wertungen, r.id)} groesse={13} leerText="" />
                   <p className="v-warum">
                     {v.gruende.length ? `Passt: ${v.gruende.join(' · ')}` : e?.cheat_day ? 'Genuss ohne schlechtes Gewissen' : 'Von euch ausgesucht'}
                     {` · ${v.zuletzt}`}
@@ -356,15 +365,15 @@ export default function Plan() {
       )}
 
       {auswahl && (
-        <SammlungAuswahl rezepte={rezepte} zuletzt={zuletzt} datum={datum} gewaehlt={e?.rezept_id ?? null}
+        <SammlungAuswahl rezepte={rezepte} zuletzt={zuletzt} wertungen={wertungen} datum={datum} gewaehlt={e?.rezept_id ?? null}
           onWahl={(id) => { setAuswahl(false); if (id !== e?.rezept_id) waehle(id) }} onZu={() => setAuswahl(false)} />
       )}
     </main>
   )
 }
 
-function SammlungAuswahl({ rezepte, zuletzt, datum, gewaehlt, onWahl, onZu }: {
-  rezepte: RezeptKurz[]; zuletzt: Map<string, string>; datum: string; gewaehlt: string | null
+function SammlungAuswahl({ rezepte, zuletzt, wertungen, datum, gewaehlt, onWahl, onZu }: {
+  rezepte: RezeptKurz[]; zuletzt: Map<string, string>; wertungen: Map<string, Wertung>; datum: string; gewaehlt: string | null
   onWahl: (id: string) => void; onZu: () => void
 }) {
   const [q, setQ] = useState('')
@@ -398,7 +407,8 @@ function SammlungAuswahl({ rezepte, zuletzt, datum, gewaehlt, onWahl, onZu }: {
             <li key={r.id}>
               <button type="button" className={r.id === gewaehlt ? 'an' : ''} onClick={() => onWahl(r.id)}>
                 <span className="al-bild"><RezeptBild pfad={r.foto_url} name={r.name} emoji={gerichtEmoji(r.name)} /></span>
-                <span className="al-text"><b>{r.name}</b><small>{AUFWAND[r.aufwand].text} · {UMFANG[r.umfang]}{r.aufwaermbar ? ' · ♨︎' : ''} · {zuletztText(zuletzt.get(r.id), datum)}</small></span>
+                <span className="al-text"><b>{r.name}</b><small>{AUFWAND[r.aufwand].text} · {UMFANG[r.umfang]}{r.aufwaermbar ? ' · ♨︎' : ''} · {zuletztText(zuletzt.get(r.id), datum)}</small>
+                  <SterneAnzeige w={wertungVon(wertungen, r.id)} groesse={12} leerText="" /></span>
                 {r.id === gewaehlt && <span className="al-haken"><Haken /></span>}
               </button>
             </li>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import BewertenKarte from '../components/BewertenKarte'
 import { useAuth } from '../lib/auth'
 import { ladePlan, naechsteTage } from '../lib/plan'
 import { supabase } from '../lib/supabase'
@@ -46,6 +47,8 @@ export default function Start() {
         )}
       </section>
 
+      <BewertenKarte />
+
       {essen !== undefined && (
         <Link to="/plan" className="tile heute">
           <span className="ico" aria-hidden>{essen ? '🍽️' : '🤔'}</span>
@@ -68,7 +71,7 @@ export default function Start() {
         ))}
       </div>
 
-      <div className="ok">✓ Neu: Die Einkaufsliste ist da – automatisch aus dem Plan, live auf beiden Handys und auch ohne Netz.</div>
+      <div className="ok">✓ Neu: Bewertungen. Nach dem Essen fragt die App „Wie war’s?“, und gut bewertete Gerichte kommen öfter in die Vorschläge.</div>
     </main>
   )
 }

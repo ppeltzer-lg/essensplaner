@@ -674,3 +674,46 @@ form .segmented.vier button { flex: 1 1 45%; }
 .salatliste li { flex-wrap: wrap; row-gap: 6px; }
 .salatliste .kname { flex: 1 1 100%; white-space: normal; }
 .salatliste select.input.klein { flex: 1; max-width: none; }
+
+/* ---------- Bewertungen ---------- */
+.stern { display: block; flex: none; }
+.stern-leer { fill: var(--line); }
+.stern-voll { fill: var(--saf); }
+.sterne { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); }
+.sterne small { font-size: 13px; font-weight: 700; }
+.sterne.leer { font-weight: 700; }
+.sterne-reihe { display: inline-flex; gap: 1px; }
+
+.sternwahl { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sternwahl .sterne-reihe { gap: 4px; }
+.sternwahl .stern-leer { fill: var(--chip); stroke: var(--saf); stroke-width: 1.4; stroke-linejoin: round; }
+.sternwahl button {
+  border: 0; background: none; padding: 4px; cursor: pointer; border-radius: 12px;
+  transition: transform .15s;
+}
+.sternwahl button:active { transform: scale(.88); }
+.sternwahl button.an .stern-leer { fill: var(--saf); }
+.sternwahl button:disabled { opacity: .5; }
+.sternwort { font: 700 15px/1.2 var(--head); color: var(--soft); min-height: 18px; }
+.bewerten .sternwahl { margin-top: -4px; }
+.bewerten .bw-nicht { margin-top: -8px; }
+
+.bewerten { display: flex; flex-direction: column; gap: 12px; border: 2px solid var(--saf); animation: rein .35s ease both; }
+.bw-kopf { display: flex; gap: 14px; align-items: center; }
+.bw-bild { width: 64px; height: 64px; flex: none; border-radius: 16px; overflow: hidden; }
+.bw-bild > * { width: 100%; height: 100%; }
+.bw-kopf .vname a { color: inherit; text-decoration: none; }
+.bw-nicht { align-self: center; border: 0; background: none; color: var(--soft); font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
+.bewerten.danke { border-color: var(--herb); background: var(--hbg); color: var(--herb); }
+.bewerten.danke p { font-weight: 700; }
+.bewerten.danke .row { justify-content: flex-end; }
+
+.rezeptsterne { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; }
+.bw-verlauf { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.bw-verlauf li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.bw-verlauf li span:first-child { flex: 1; color: var(--soft); }
+.bw-st { color: var(--saf); letter-spacing: 2px; }
+.bw-st i { color: var(--line); font-style: normal; }
+.bw-verlauf button { border: 0; background: var(--chip); color: var(--soft); width: 30px; height: 30px; border-radius: 99px; cursor: pointer; }
+.karteninhalt .sterne { margin-top: 2px; }
+.al-text .sterne { margin-top: 2px; }
