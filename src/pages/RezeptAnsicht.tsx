@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
+import RezeptBewertung from '../components/RezeptBewertung'
 import { AUFWAND, GRUPPEN, MAHLZEITEN, UMFANG, ladeRezept, loescheRezept, mengeText, zeitText, type Rezept, type RezeptZutat } from '../lib/rezepte'
 import { useStammdaten } from '../lib/stammdaten'
 import { fehlertext } from '../lib/supabase'
@@ -77,6 +78,8 @@ export default function RezeptAnsicht() {
         <div><span>{r.umfang === 'leicht' ? '🥗' : '🍛'}</span><b>{UMFANG[r.umfang]}</b><small>Umfang</small></div>
         <div><span>{r.aufwaermbar ? '♨️' : '🍽️'}</span><b>{r.aufwaermbar ? 'Ja' : 'Frisch'}</b><small>Aufwärmbar</small></div>
       </div>
+
+      <RezeptBewertung rezeptId={r.id} />
 
       {(kats.length > 0 || r.schlagworte.length > 0) && (
         <div className="chips">

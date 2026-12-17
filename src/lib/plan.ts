@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import type { Aufwand, Kategorie, RezeptKurz, Umfang } from './rezepte'
+import { NEULING_BIS, START_WERT, wertungVon, type Wertung } from './bewertungen'
 
 // ---------- Typen ------------------------------------------------------
 
@@ -110,7 +111,7 @@ export async function aendereEintrag(id: string, felder: TagFelder): Promise<Pla
 
 export type Vorschlag = {
   rezept: RezeptKurz
-  art: 'eigen' | 'lange'
+  art: 'eigen' | 'lange' | 'neu'
   gruende: string[]
   hinweise: string[]
   zuletzt: string // „vor 12 Tagen“, „noch nie geplant“
@@ -148,12 +149,18 @@ export type VorschlagEingabe = {
   fenster: string[] // die 5 sichtbaren Tage (für die Fleisch-Regel)
   zuletzt: Map<string, string>
   kategorien: Map<string, Kategorie>
+  wertungen: Map<string, Wertung>
   seed: number
 }
 
+/** Wie stark die Sterne die Reihenfolge verschieben: 1 Stern ≈ −6, 5 Sterne ≈ +3 */
+const STERNE_GEWICHT = 2.4
+
 /**
  * Drei Vorschläge: die zwei am besten passenden eigenen Gerichte
- * und eins, das ihr lange nicht (oder noch nie) gegessen habt.
+ * und eins zum Ausprobieren: bevorzugt ein Neuling (unter 3 Bewertungen),
+ * sonst das, was ihr am längsten nicht gegessen habt.
+ * Gut bewertete Gerichte rutschen nach oben, schlecht bewertete nach unten.
  * Abwechslungsregeln: gleiche Basis nicht an zwei Tagen hintereinander,
  * kein Gericht doppelt innerhalb von 14 Tagen, höchstens dreimal Fleisch in 5 Tagen.
  */
@@ -202,6 +209,7 @@ export function vorschlaege(x: VorschlagEingabe): Vorschlag[] {
     const gleich = basis(r).find((b) => nachbarBasis.has(b))
     if (gleich) { s -= 8; hinweise.push(`${gleich} auch ${nachbarBasis.get(gleich)}`) }
     if (istFleisch(r) && fleischTage >= 3) { s -= 8; hinweise.push('schon 3× Fleisch in diesen 5 Tagen') }
+    s += (wertungVon(x.wertungen, r.id).rang - START_WERT) * STERNE_GEWICHT
     s += zufall(r.id + datum, x.seed) * 2.6
     return { r, s, gruende, hinweise }
   }).sort((a, b) => b.s - a.s)
@@ -212,13 +220,18 @@ export function vorschlaege(x: VorschlagEingabe): Vorschlag[] {
 
   const eigene = bewertet.slice(0, 2)
   const rest = bewertet.slice(2)
-  // „Lange nicht gegessen“: unter den brauchbaren Kandidaten das am längsten nicht geplante
+  // Dritter Platz: unter den brauchbaren Kandidaten …
   const brauchbar = rest.filter((v) => v.s > (rest[0]?.s ?? 0) - 6 && v.s > -5)
+  const pool = brauchbar.length ? brauchbar : rest
   const alter = (v: (typeof bewertet)[number]) => {
     const z = x.zuletzt.get(v.r.id)
     return z ? tageZwischen(z, datum) : 10_000 + v.s // noch nie: ganz vorne, bester zuerst
   }
-  const lange = [...(brauchbar.length ? brauchbar : rest)].sort((a, b) => alter(b) - alter(a))[0]
+  const nachAlter = (l: typeof pool) => [...l].sort((a, b) => alter(b) - alter(a))[0]
+  // … bevorzugt ein Neuling, der noch Bewertungen braucht, sonst das am längsten nicht geplante
+  const neuling = nachAlter(pool.filter((v) => wertungVon(x.wertungen, v.r.id).anzahl < NEULING_BIS))
+  const dritter = neuling ?? nachAlter(pool)
+  const art: Vorschlag['art'] = neuling ? 'neu' : 'lange'
 
-  return [...eigene.map((v) => zuVorschlag(v, 'eigen')), ...(lange ? [zuVorschlag(lange, 'lange')] : [])]
+  return [...eigene.map((v) => zuVorschlag(v, 'eigen')), ...(dritter ? [zuVorschlag(dritter, art)] : [])]
 }
