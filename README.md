@@ -45,6 +45,20 @@ genau einmal, in Nummernfolge, im Supabase **SQL Editor** ausgeführt.
 Der Publishable Key darf im Browser stehen. Geheime Schlüssel (Secret Key, später der
 Claude-API-Schlüssel) gehören **nie** in dieses Repository oder in `VITE_`-Variablen.
 
+## Rezept-Import (Link, Teilen, Foto)
+
+- Seite `/rezepte/import`: Link einfügen, Foto(s) aufnehmen oder per **Teilen** auf Android
+  (PWA `share_target` → `/rezepte/import?url=…&text=…`).
+- Server-Teil: [`functions/api/`](functions/api) (Cloudflare Pages Functions, laufen automatisch mit):
+  - `rezept-import` liest schema.org-Rezepte (JSON-LD) ohne KI; ohne strukturierte Daten
+    und bei Fotos fragt es Claude (`server/claude.ts`, Modell `claude-opus-5-5`).
+  - `bild` holt das Rezeptbild einer Seite (der Browser darf das wegen CORS nicht).
+  - Beide nur für angemeldete Nutzer (Supabase-Token wird geprüft).
+- Ergebnis landet als Entwurf im Rezeptformular = Prüfansicht (Katalog-Zuordnung,
+  Einheiten, Kategorien, Originalzeile unter jeder Zutat).
+- **Claude-Schlüssel:** in Cloudflare Pages unter *Settings → Variables and Secrets* als
+  **Secret** `ANTHROPIC_API_KEY`. Nie als `VITE_`-Variable! Ohne Schlüssel klappt nur der Link-Import.
+
 ## Lokal entwickeln
 
 ```bash

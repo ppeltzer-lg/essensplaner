@@ -142,6 +142,7 @@ const EINHEIT: Record<string, Einheitsregel> = {
   scheibe: { einheit: 'Stück', notiz: 'Scheibe' }, scheiben: { einheit: 'Stück', notiz: 'Scheibe' }, 'scheibe/n': { einheit: 'Stück', notiz: 'Scheibe' },
   stange: { einheit: 'Stück', notiz: 'Stange' }, stangen: { einheit: 'Stück', notiz: 'Stange' }, 'stange/n': { einheit: 'Stück', notiz: 'Stange' },
   zweig: { einheit: 'Stück', notiz: 'Zweig' }, 'zweig/e': { einheit: 'Stück', notiz: 'Zweig' }, zweige: { einheit: 'Stück', notiz: 'Zweig' },
+  stiel: { einheit: 'Stück', notiz: 'Stiel' }, stiele: { einheit: 'Stück', notiz: 'Stiel' }, 'stiel/e': { einheit: 'Stück', notiz: 'Stiel' },
   würfel: { einheit: 'Stück', notiz: 'Würfel' }, blatt: { einheit: 'Stück', notiz: 'Blatt' }, 'blatt/blätter': { einheit: 'Stück', notiz: 'Blatt' },
   kopf: { einheit: 'Stück', notiz: 'Kopf' }, knolle: { einheit: 'Stück', notiz: 'Knolle' }, 'knolle/n': { einheit: 'Stück', notiz: 'Knolle' },
   tasse: { einheit: 'ml', faktor: 250, notiz: 'Tasse umgerechnet' }, tassen: { einheit: 'ml', faktor: 250, notiz: 'Tasse umgerechnet' },
