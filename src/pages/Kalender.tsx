@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { gerichtEmoji } from '../components/RezeptBild'
+import { useFrisch } from '../lib/frisch'
 import { useAuth } from '../lib/auth'
 import { SCHICHTEN, alsDatum, heuteIso, isoDatum, ladePlan, plusTage, setzeTag, type PlanEintrag, type Schicht } from '../lib/plan'
 import { ladeRezepte, type RezeptKurz } from '../lib/rezepte'
@@ -33,10 +34,11 @@ export default function Kalender() {
 
   const tage = useMemo(() => raster(monat.j, monat.m), [monat])
   const heute = heuteIso()
+  const frisch = useFrisch()
 
   useEffect(() => {
     ladeRezepte().then((r) => setRezepte(new Map(r.map((x) => [x.id, x])))).catch(() => {})
-  }, [])
+  }, [frisch])
 
   useEffect(() => {
     let aktiv = true
@@ -46,7 +48,7 @@ export default function Kalender() {
       .catch((e) => setFehler(fehlertext(e)))
       .finally(() => aktiv && setLaedt(false))
     return () => { aktiv = false }
-  }, [tage])
+  }, [tage, frisch])
 
   async function tippe(d: string) {
     if (!haushalt) return

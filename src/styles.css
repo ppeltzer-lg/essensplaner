@@ -760,3 +760,8 @@ form .segmented.vier button { flex: 1 1 45%; }
 .importband p { margin: 0; }
 .importhinweis { color: var(--tom); font-weight: 700; }
 .zutatzeile .original { color: var(--soft); font-size: 13px; font-style: italic; margin-top: -2px; }
+
+/* Hinweis: allein im Haushalt / beim Einrichten */
+.allein { padding: 16px 18px; gap: 8px; border: 2px dashed var(--tom); margin-bottom: 14px; }
+.allein p { margin: 0; }
+.hinweis-klein { margin: 0; font-size: .88rem; color: var(--soft); line-height: 1.4; }
