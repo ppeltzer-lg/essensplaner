@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import RezeptBewertung from '../components/RezeptBewertung'
 import { AUFWAND, GRUPPEN, MAHLZEITEN, UMFANG, ladeRezept, loescheRezept, mengeText, zeitText, type Rezept, type RezeptZutat } from '../lib/rezepte'
@@ -10,10 +10,10 @@ function quelleText(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
 }
 
-function ZutatZeile({ z, faktor }: { z: RezeptZutat; faktor: number }) {
+function ZutatZeile({ z, faktor, markiert }: { z: RezeptZutat; faktor: number; markiert?: boolean }) {
   const menge = z.menge === null ? '' : mengeText(z.menge * faktor)
   return (
-    <li>
+    <li className={markiert ? 'markiert' : undefined} data-zutat={z.zutat_id}>
       <span className="menge">{menge ? `${menge}${z.einheit ? ` ${z.einheit}` : ''}` : <small className="muted">n. B.</small>}</span>
       <span>{z.name}{z.notiz && <small className="muted"> · {z.notiz}</small>}</span>
     </li>
@@ -23,6 +23,11 @@ function ZutatZeile({ z, faktor }: { z: RezeptZutat; faktor: number }) {
 export default function RezeptAnsicht() {
   const { id } = useParams()
   const nav = useNavigate()
+  // Aus der Einkaufsliste: ?personen=4&zutat=<id>&von=einkauf
+  const [suche] = useSearchParams()
+  const ausEinkauf = suche.get('von') === 'einkauf'
+  const planPersonen = Number(suche.get('personen')) || 0
+  const markZutat = suche.get('zutat')
   const { daten } = useStammdaten()
   const [r, setR] = useState<Rezept | null | undefined>(undefined)
   const [fehler, setFehler] = useState('')
@@ -32,8 +37,18 @@ export default function RezeptAnsicht() {
 
   useEffect(() => {
     if (!id) return
-    ladeRezept(id).then((x) => { setR(x); if (x) setPortionen(x.grundportionen) }).catch((e) => setFehler(fehlertext(e)))
-  }, [id])
+    ladeRezept(id).then((x) => {
+      setR(x)
+      if (x) setPortionen(planPersonen >= 1 && planPersonen <= 20 ? planPersonen : x.grundportionen)
+    }).catch((e) => setFehler(fehlertext(e)))
+  }, [id, planPersonen])
+
+  // Hervorgehobene Zutat in den Blick holen
+  useEffect(() => {
+    if (!r || !markZutat) return
+    const el = document.querySelector(`[data-zutat="${CSS.escape(markZutat)}"]`)
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150)
+  }, [r, markZutat])
 
   const kats = useMemo(() => {
     const m = new Map(daten?.kategorien.map((k) => [k.id, k]) ?? [])
@@ -62,7 +77,10 @@ export default function RezeptAnsicht() {
     <main className="page rezeptseite">
       <div className="titelbild">
         <RezeptBild pfad={r.foto_url} name={r.name} emoji={gerichtEmoji(r.name, kats.map((k) => k.name), r.mahlzeit)} gross />
-        <Link to="/rezepte" className="rundknopf zurueck" aria-label="Zurück zur Sammlung">←</Link>
+        {ausEinkauf
+          ? <button type="button" className="rundknopf zurueck" aria-label="Zurück zur Einkaufsliste"
+            onClick={() => (window.history.length > 1 ? nav(-1) : nav('/einkauf'))}>←</button>
+          : <Link to="/rezepte" className="rundknopf zurueck" aria-label="Zurück zur Sammlung">←</Link>}
         <Link to={`/rezepte/${r.id}/bearbeiten`} className="rundknopf bearbeiten" aria-label="Bearbeiten">✎</Link>
       </div>
 
@@ -99,7 +117,14 @@ export default function RezeptAnsicht() {
             <button type="button" onClick={() => setPortionen(Math.min(20, portionen + 1))} aria-label="Mehr Portionen">＋</button>
           </div>
         </div>
-        <ul className="zutatenliste">{einkauf.map((z, i) => <ZutatZeile key={i} z={z} faktor={faktor} />)}</ul>
+        {ausEinkauf && planPersonen > 0 && (
+          <p className="ausliste">
+            🛒 {portionen === planPersonen
+              ? <>Umgerechnet auf <b>{planPersonen} {planPersonen === 1 ? 'Portion' : 'Portionen'}</b> wie im Plan.</>
+              : <>Im Plan sind <b>{planPersonen} {planPersonen === 1 ? 'Portion' : 'Portionen'}</b> eingetragen.</>}
+          </p>
+        )}
+        <ul className="zutatenliste">{einkauf.map((z, i) => <ZutatZeile key={i} z={z} faktor={faktor} markiert={z.zutat_id === markZutat} />)}</ul>
         {vorrat.length > 0 && (
           <>
             <h3 className="vorrat-titel">Aus dem Vorrat</h3>

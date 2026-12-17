@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent, type TouchEvent } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type TouchEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import {
@@ -9,6 +9,13 @@ import { normal } from '../lib/rezepte'
 import { useEinkauf, type Verbindung } from '../lib/useEinkauf'
 
 type Z = Zeile | EigeneZeile
+
+// Wer aus der Liste ins Rezept springt, soll beim Zurückkommen an derselben Stelle landen.
+const MERKER = 'essensplaner-einkauf-stelle'
+type Stelle = { y: number; wagen: boolean; da: boolean }
+function liesStelle(): Stelle | null {
+  try { const t = sessionStorage.getItem(MERKER); return t ? (JSON.parse(t) as Stelle) : null } catch { return null }
+}
 
 function Haken() {
   return (
@@ -27,10 +34,23 @@ export default function Einkauf() {
   const { haushalt } = useAuth()
   const { daten, wartend, verbindung, fehler, aendern } = useEinkauf(haushalt!.id)
   const [neu, setNeu] = useState('')
-  const [zeigeWagen, setZeigeWagen] = useState(false)
-  const [zeigeDa, setZeigeDa] = useState(false)
+  const [stelle] = useState(liesStelle)
+  const [zeigeWagen, setZeigeWagen] = useState(stelle?.wagen ?? false)
+  const [zeigeDa, setZeigeDa] = useState(stelle?.da ?? false)
 
   const liste = useMemo(() => (daten ? berechneListe(daten) : null), [daten])
+
+  // Zurück aus dem Rezept: wieder dorthin scrollen, wo ihr wart
+  const bereit = !!liste
+  useEffect(() => {
+    if (!bereit || !stelle) return
+    sessionStorage.removeItem(MERKER)
+    requestAnimationFrame(() => window.scrollTo(0, stelle.y))
+  }, [bereit, stelle])
+
+  function merkeStelle() {
+    try { sessionStorage.setItem(MERKER, JSON.stringify({ y: window.scrollY, wagen: zeigeWagen, da: zeigeDa })) } catch { /* egal */ }
+  }
 
   if (!liste || !daten) {
     return (
@@ -157,7 +177,7 @@ export default function Einkauf() {
         <section key={g.id ?? 'eigen'} className="card abteilung">
           <h2><span aria-hidden>{g.ico}</span>{g.name}<small>{g.zeilen.length}</small></h2>
           <ul>
-            {g.zeilen.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} />)}
+            {g.zeilen.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} merke={merkeStelle} />)}
           </ul>
         </section>
       ))}
@@ -204,7 +224,7 @@ export default function Einkauf() {
           <button type="button" className="erl-kopf" aria-expanded={zeigeWagen} onClick={() => setZeigeWagen(!zeigeWagen)}>
             <span aria-hidden>🛒</span> Im Wagen <small>{wagen.length}</small><span className={`vc-pfeil${zeigeWagen ? ' auf' : ''}`} aria-hidden>›</span>
           </button>
-          {zeigeWagen && <ul className="card">{wagen.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} />)}</ul>}
+          {zeigeWagen && <ul className="card">{wagen.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} merke={merkeStelle} />)}</ul>}
         </section>
       )}
 
@@ -213,7 +233,7 @@ export default function Einkauf() {
           <button type="button" className="erl-kopf" aria-expanded={zeigeDa} onClick={() => setZeigeDa(!zeigeDa)}>
             <span aria-hidden>🏠</span> Haben wir schon <small>{da.length}</small><span className={`vc-pfeil${zeigeDa ? ' auf' : ''}`} aria-hidden>›</span>
           </button>
-          {zeigeDa && <ul className="card">{da.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} />)}</ul>}
+          {zeigeDa && <ul className="card">{da.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} merke={merkeStelle} />)}</ul>}
         </section>
       )}
 
@@ -228,8 +248,8 @@ export default function Einkauf() {
 
 const name = (z: Z) => (z.art === 'plan' ? z.zutat.name : z.name)
 
-function ListenZeile({ z, setze, entfernen }: {
-  z: Z; setze: (z: Z, s: Status | null) => void; entfernen: (p: Posten) => void
+function ListenZeile({ z, setze, entfernen, merke }: {
+  z: Z; setze: (z: Z, s: Status | null) => void; entfernen: (p: Posten) => void; merke: () => void
 }) {
   const [dx, setDx] = useState(0)
   const start = useRef<{ x: number; y: number } | null>(null)
@@ -253,17 +273,28 @@ function ListenZeile({ z, setze, entfernen }: {
       <div className="ez-hinten" aria-hidden><span>🏠 Haben wir</span></div>
       <div className="ez-vorne" style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dx ? 'none' : undefined }}
         onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={touchEnd}>
-        <button type="button" className="ez-haupt" aria-pressed={erledigt}
-          onClick={() => setze(z, erledigt ? null : 'gekauft')}>
+        {/* Die ganze Zeile ist zum Abhaken da, nur die Gerichtnamen führen zum Rezept */}
+        <div className="ez-haupt">
+          <button type="button" className="ez-tipp" aria-pressed={erledigt} aria-label={name(z)}
+            onClick={() => setze(z, erledigt ? null : 'gekauft')} />
           <span className="ez-kreis">{z.status === 'gekauft' ? <Haken /> : z.status === 'vorhanden' ? '🏠' : null}</span>
           <span className="ez-text">
             <b>{name(z)}</b>
             {z.art === 'plan'
-              ? <small>{z.herkunft}{z.teilweise ? ' · Rest' : ''}</small>
+              ? <small className={z.herkunft.some((h) => h.rezept_id) ? 'mit-rezept' : undefined}>{z.herkunft.map((h, i) => (
+                <Fragment key={h.text}>
+                  {i > 0 && ' · '}
+                  <span>{h.rezept_id
+                    ? <Link className="ez-rezept" onClick={merke}
+                      to={`/rezepte/${h.rezept_id}?personen=${h.personen}&zutat=${z.zutat.id}&von=einkauf`}
+                      aria-label={`Rezept ${h.text} öffnen`}>{h.text}</Link>
+                    : h.text}</span>
+                </Fragment>
+              ))}{z.teilweise ? ' · Rest' : ''}</small>
               : <small>{z.zutat?.grundvorrat ? 'Vorrat auffüllen' : 'Eigener Eintrag'}</small>}
           </span>
           {z.art === 'plan' && z.anzeige && <span className="ez-menge">{z.teilweise ? 'noch ' : ''}{z.anzeige}</span>}
-        </button>
+        </div>
         {!erledigt && z.art === 'plan' && (
           <button type="button" className="ez-da" onClick={() => setze(z, 'vorhanden')} aria-label={`${name(z)}: haben wir schon`}>🏠</button>
         )}
