@@ -134,6 +134,7 @@ export default function Rezepte() {
           <h2>Noch keine Rezepte</h2>
           <p className="muted">Legt euer erstes Lieblingsgericht an – mit Zutaten, Schritten und Foto.</p>
           <Link to="/rezepte/neu" className="btn">＋ Erstes Rezept anlegen</Link>
+          <Link to="/rezepte/import" className="btn ghost">📥 Aus Link oder Foto holen</Link>
         </div>
       )}
 
@@ -166,6 +167,7 @@ export default function Rezepte() {
         })}
       </div>
 
+      <Link to="/rezepte/import" className="fab zweit" aria-label="Rezept aus Link oder Foto holen">📥</Link>
       <Link to="/rezepte/neu" className="fab" aria-label="Neues Rezept">＋</Link>
     </main>
   )
