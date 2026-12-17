@@ -17,6 +17,12 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
+        // „Teilen“ auf Android: Links aus Chefkoch & Co. landen direkt im Import
+        share_target: {
+          action: '/rezepte/import',
+          method: 'GET',
+          params: { title: 'titel', text: 'text', url: 'url' },
+        },
         theme_color: '#d23f27',
         background_color: '#fffaf6',
         icons: [
@@ -30,7 +36,7 @@ export default defineConfig({
         globIgnores: ['**/*-{cyrillic,cyrillic-ext,vietnamese,greek}-*.woff2'],
         navigateFallback: '/index.html',
         // Datenbank-Anfragen nie aus dem Zwischenspeicher beantworten
-        navigateFallbackDenylist: [/^\/auth/, /^\/rest/],
+        navigateFallbackDenylist: [/^\/auth/, /^\/rest/, /^\/api\//],
       },
     }),
   ],

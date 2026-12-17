@@ -717,3 +717,19 @@ form .segmented.vier button { flex: 1 1 45%; }
 .bw-verlauf button { border: 0; background: var(--chip); color: var(--soft); width: 30px; height: 30px; border-radius: 99px; cursor: pointer; }
 .karteninhalt .sterne { margin-top: 2px; }
 .al-text .sterne { margin-top: 2px; }
+
+/* Rezept-Import */
+.fab.zweit { bottom: calc(env(safe-area-inset-bottom) + 164px); width: 52px; height: 52px; border-radius: 18px; right: max(23px, calc(50vw - 297px));
+  background: var(--card); color: var(--ink); font-size: 24px; box-shadow: 0 8px 20px rgba(60, 30, 10, .18); border: 1px solid var(--line); }
+.importlaedt { padding: 40px 22px; margin-top: 18vh; }
+.import-ico { font-size: 56px; animation: wippen 1.4s ease-in-out infinite; }
+@keyframes wippen { 50% { transform: translateY(-6px) rotate(-4deg); } }
+.importfotos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.importfoto { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--chip); }
+.importfoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.importfoto .mini { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,.55); color: #fff; }
+.tippkarte { background: var(--chip); border: none; box-shadow: none; }
+.importband { border: 2px solid var(--saf); background: color-mix(in srgb, var(--saf) 14%, var(--card)); }
+.importband p { margin: 0; }
+.importhinweis { color: var(--tom); font-weight: 700; }
+.zutatzeile .original { color: var(--soft); font-size: 13px; font-style: italic; margin-top: -2px; }
