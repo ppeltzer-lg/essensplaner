@@ -67,6 +67,10 @@ export const onRequestPost: PagesFunction<Umgebung> = async ({ request, env }) =
   }
 
   const roh = leseJsonLd(html, url.href)
+  if (roh) {
+    roh.bild_url ??= ogBild(html, url.href)
+    if (/chefkoch\.de$/.test(url.hostname)) roh.name = roh.name.replace(/\s+von\s+\S+$/, '') // „… von Rob280“
+  }
   if (roh) return json({ art: 'strukturiert', quelle: url.href, roh } satisfies ImportAntwort)
 
   // Rückfall: Claude liest den Seitentext
