@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import BewertenKarte from '../components/BewertenKarte'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import { SterneAnzeige } from '../components/Sterne'
+import { useFrisch } from '../lib/frisch'
 import { ladeWertungen, wertungVon, type Wertung } from '../lib/bewertungen'
 import { useAuth } from '../lib/auth'
 import {
@@ -43,12 +44,13 @@ export default function Plan() {
   const [frage, setFrage] = useState<{ text: string; ja: () => void } | null>(null)
   const version = useRef<Record<string, number>>({})
   const wisch = useRef<number | null>(null)
+  const frisch = useFrisch()
 
   useEffect(() => {
     Promise.all([ladePlan(plusTage(tage[0], -14), plusTage(tage[4], 15)), ladeRezepte(), ladeZuletzt(), ladeWertungen().catch(() => new Map())])
       .then(([p, r, z, w]) => { setPlan(new Map(p.map((e) => [e.datum, e]))); setRezepte(r); setZuletzt(z); setWertungen(w) })
       .catch((e) => setFehler(fehlertext(e)))
-  }, [tage])
+  }, [tage, frisch])
 
   const katMap = useMemo(() => new Map(daten?.kategorien.map((k) => [k.id, k]) ?? []), [daten])
   const rezeptVon = useMemo(() => new Map(rezepte?.map((r) => [r.id, r]) ?? []), [rezepte])

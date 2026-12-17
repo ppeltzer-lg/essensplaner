@@ -38,6 +38,12 @@ export default function HaushaltEinrichten() {
           <input id="an" className="input" maxLength={40} value={anzeigename}
             onChange={(e) => setAnzeigename(e.target.value)} placeholder="z. B. Patrick" required />
         </div>
+        {modus === 'neu' && (
+          <p className="hinweis-klein">
+            Hat jemand von euch den Haushalt schon angelegt? Dann bitte <b>„Mit Code beitreten“</b> wählen –
+            sonst habt ihr zwei getrennte Haushalte und seht nicht dieselben Daten.
+          </p>
+        )}
         {modus === 'neu' ? (
           <div className="field">
             <label htmlFor="hn">Name eures Haushalts</label>

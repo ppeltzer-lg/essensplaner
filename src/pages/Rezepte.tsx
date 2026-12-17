@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import { SterneAnzeige } from '../components/Sterne'
+import { useFrisch } from '../lib/frisch'
 import { ladeWertungen, wertungVon, type Wertung } from '../lib/bewertungen'
 import { AUFWAND, GRUPPEN, MAHLZEITEN, ladeRezepte, normal, zeitText, type Aufwand, type Mahlzeit, type RezeptKurz } from '../lib/rezepte'
 import { useStammdaten } from '../lib/stammdaten'
@@ -25,8 +26,9 @@ export default function Rezepte() {
 
   const [wertungen, setWertungen] = useState<Map<string, Wertung>>(new Map())
 
-  useEffect(() => { ladeRezepte().then(setRezepte).catch((e) => setFehler(fehlertext(e))) }, [])
-  useEffect(() => { ladeWertungen().then(setWertungen).catch(() => {}) }, [])
+  const frisch = useFrisch()
+  useEffect(() => { ladeRezepte().then(setRezepte).catch((e) => setFehler(fehlertext(e))) }, [frisch])
+  useEffect(() => { ladeWertungen().then(setWertungen).catch(() => {}) }, [frisch])
   useEffect(() => { sessionStorage.setItem(FILTER_KEY, JSON.stringify(filter)) }, [filter])
 
   const katName = useMemo(() => new Map(daten?.kategorien.map((k) => [k.id, k]) ?? []), [daten])

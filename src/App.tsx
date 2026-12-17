@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useFrisch } from './lib/frisch'
+import { stammdatenNeuLaden } from './lib/stammdaten'
 import { AuthProvider, useAuth } from './lib/auth'
 import { istEingerichtet } from './lib/supabase'
 import Anmelden from './pages/Anmelden'
@@ -29,7 +32,21 @@ function NochNichtEingerichtet() {
 }
 
 function Inhalt() {
-  const { laedt, session, haushalt } = useAuth()
+  const { laedt, session, haushalt, neuLaden } = useAuth()
+  const frisch = useFrisch()
+  const letzterHaushalt = useRef<string | null>(null)
+
+  // Nach einer Pause: Haushalt neu prüfen (z. B. nach dem Zusammenführen)
+  useEffect(() => { if (frisch) void neuLaden() }, [frisch])
+
+  // Zutaten & Kategorien neu holen, wenn die App zurückkommt oder der Haushalt wechselt
+  useEffect(() => {
+    const id = haushalt?.id ?? null
+    const gewechselt = letzterHaushalt.current !== null && letzterHaushalt.current !== id
+    letzterHaushalt.current = id
+    if (id && (frisch || gewechselt)) stammdatenNeuLaden().catch(() => {})
+  }, [frisch, haushalt?.id])
+
   if (laedt) return <div className="spinner" aria-label="Lädt" />
   if (!session) return <Anmelden />
   if (!haushalt) return <HaushaltEinrichten />

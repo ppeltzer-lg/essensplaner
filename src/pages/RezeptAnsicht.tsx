@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import RezeptBewertung from '../components/RezeptBewertung'
+import { useFrisch } from '../lib/frisch'
 import { AUFWAND, GRUPPEN, MAHLZEITEN, UMFANG, ladeRezept, loescheRezept, mengeText, zeitText, type Rezept, type RezeptZutat } from '../lib/rezepte'
 import { useStammdaten } from '../lib/stammdaten'
 import { fehlertext } from '../lib/supabase'
@@ -34,6 +35,7 @@ export default function RezeptAnsicht() {
   const [portionen, setPortionen] = useState(2)
   const [loeschen, setLoeschen] = useState(false)
   const [erledigt, setErledigt] = useState<Set<number>>(new Set())
+  const frisch = useFrisch()
 
   useEffect(() => {
     if (!id) return
@@ -41,7 +43,7 @@ export default function RezeptAnsicht() {
       setR(x)
       if (x) setPortionen(planPersonen >= 1 && planPersonen <= 20 ? planPersonen : x.grundportionen)
     }).catch((e) => setFehler(fehlertext(e)))
-  }, [id, planPersonen])
+  }, [id, planPersonen, frisch])
 
   // Hervorgehobene Zutat in den Blick holen
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BewertenKarte from '../components/BewertenKarte'
+import { useFrisch } from '../lib/frisch'
 import { useAuth } from '../lib/auth'
 import { ladePlan, naechsteTage } from '../lib/plan'
 import { supabase } from '../lib/supabase'
@@ -19,10 +20,11 @@ const module = [
 ]
 
 export default function Start() {
-  const { ich, haushalt } = useAuth()
+  const { ich, haushalt, mitglieder } = useAuth()
   const heute = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
   const [essen, setEssen] = useState<{ name: string; id: string; reste: boolean } | null | undefined>(undefined)
   const [geplant, setGeplant] = useState(0)
+  const frisch = useFrisch()
 
   useEffect(() => {
     const tage = naechsteTage(5)
@@ -33,7 +35,7 @@ export default function Start() {
       const { data } = await supabase.from('rezepte').select('id, name').eq('id', h.rezept_id).maybeSingle()
       setEssen(data ? { ...data, reste: !!h.reste_von } : null)
     }).catch(() => setEssen(null))
-  }, [])
+  }, [frisch])
 
   return (
     <main className="page">
@@ -46,6 +48,17 @@ export default function Start() {
           <p>Was essen wir als Nächstes? {haushalt ? `„${haushalt.name}“` : 'Ihr'} bekommt im Wochenplan jeden Tag drei passende Vorschläge.</p>
         )}
       </section>
+
+      {haushalt && mitglieder.length === 1 && (
+        <div className="card stack allein">
+          <b>👋 Noch bist du allein in „{haushalt.name}“</b>
+          <p className="muted">
+            Damit ihr dieselben Rezepte, Pläne und Einkaufslisten seht, muss die zweite Person beim
+            ersten Anmelden <b>„Mit Code beitreten“</b> wählen und diesen Code eingeben:
+          </p>
+          <div className="code">{haushalt.einladungscode}</div>
+        </div>
+      )}
 
       <BewertenKarte />
 
