@@ -7,6 +7,7 @@ import { ladeWertungen, wertungVon, type Wertung } from '../lib/bewertungen'
 import { AUFWAND, GRUPPEN, MAHLZEITEN, ladeRezepte, normal, zeitText, type Aufwand, type Mahlzeit, type RezeptKurz } from '../lib/rezepte'
 import { useStammdaten } from '../lib/stammdaten'
 import { fehlertext } from '../lib/supabase'
+import Wichtel from '../components/Wichtel'
 
 const FILTER_KEY = 'essensplaner-rezeptfilter'
 
@@ -132,7 +133,7 @@ export default function Rezepte() {
 
       {rezepte && rezepte.length === 0 && (
         <div className="card center stack" style={{ padding: '36px 22px' }}>
-          <span style={{ fontSize: 64 }} aria-hidden>📖</span>
+          <Wichtel groesse={130} />
           <h2>Noch keine Rezepte</h2>
           <p className="muted">Legt euer erstes Lieblingsgericht an – mit Zutaten, Schritten und Foto.</p>
           <Link to="/rezepte/neu" className="btn">＋ Erstes Rezept anlegen</Link>

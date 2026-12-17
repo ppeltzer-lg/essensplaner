@@ -9,9 +9,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Unser Essensplaner',
-        short_name: 'Essensplaner',
-        description: 'Was essen wir als Nächstes? Planen, kochen, einkaufen.',
+        name: 'Küchenwichtel',
+        short_name: 'Küchenwichtel',
+        description: 'Euer heimlicher Helfer: Was essen wir als Nächstes? Planen, kochen, einkaufen.',
         lang: 'de',
         start_url: '/',
         scope: '/',

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase, fehlertext } from '../lib/supabase'
+import Wichtel from '../components/Wichtel'
 
 export default function Anmelden() {
   const [email, setEmail] = useState('')
@@ -18,10 +19,10 @@ export default function Anmelden() {
   return (
     <div className="auth">
       <form className="card stack" onSubmit={absenden}>
-        <img src="/pwa-192.png" alt="" className="logo" />
+        <Wichtel groesse={140} className="wichtel-auth" />
         <div className="center stack" style={{ gap: 6 }}>
-          <h1>Unser Essensplaner</h1>
-          <p className="muted">Was essen wir als Nächstes?</p>
+          <h1>Küchenwichtel</h1>
+          <p className="muted">Euer heimlicher Helfer für die Frage: Was essen wir als Nächstes?</p>
         </div>
         <div className="field">
           <label htmlFor="email">E-Mail</label>

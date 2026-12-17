@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BewertenKarte from '../components/BewertenKarte'
 import { useFrisch } from '../lib/frisch'
+import Wichtel from '../components/Wichtel'
 import { useAuth } from '../lib/auth'
 import { ladePlan, naechsteTage } from '../lib/plan'
 import { supabase } from '../lib/supabase'
@@ -40,6 +41,7 @@ export default function Start() {
   return (
     <main className="page">
       <section className="hero">
+        <Wichtel groesse={104} className="wichtel-hero" />
         <p className="kicker" style={{ color: '#fff', opacity: .85 }}>{heute}</p>
         <h1 style={{ marginTop: 6 }}>{gruss()}, {ich?.anzeigename ?? 'ihr'}!</h1>
         {essen ? (

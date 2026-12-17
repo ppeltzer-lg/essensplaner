@@ -1,8 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#d23f27"/>
-  <circle cx="256" cy="276" r="150" fill="#fff8f3"/>
-  <circle cx="256" cy="276" r="104" fill="none" stroke="#efdcd2" stroke-width="14"/>
-  <path d="M256 150c-8-46 18-78 62-86-4 44-26 74-62 86z" fill="#2f6b3a"/>
-  <path d="M256 150c-2-30-20-50-50-56 4 30 20 48 50 56z" fill="#4f9a5c"/>
-  <circle cx="256" cy="276" r="40" fill="#f6b81c"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="100%" height="100%" rx="112" fill="#fff8f3"/><g transform="translate(256 256) scale(1.2162162162162162) translate(-256.0 -305.0)">
+    <ellipse cx="256" cy="300" rx="92" ry="70" fill="#f8d3bb"/>
+    <circle cx="198" cy="316" r="14" fill="#f2a08c" opacity=".55"/>
+    <circle cx="314" cy="316" r="14" fill="#f2a08c" opacity=".55"/>
+    <path d="M180 250 C138 240 132 170 180 152 C184 100 246 86 266 120 C292 84 362 100 352 156 C392 176 380 240 334 250 Z" fill="#fff" stroke="#d9b8a8" stroke-width="8"/>
+    <path d="M168 230 L344 230 L340 274 C300 262 212 262 172 274 Z" fill="#fff" stroke="#d9b8a8" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M214 236 v28 M256 236 v26 M298 236 v28" stroke="#d9b8a8" stroke-width="5"/>
+    <circle cx="218" cy="298" r="10" fill="#2a1d18"/><circle cx="221" cy="294" r="3" fill="#fff"/>
+    <circle cx="294" cy="298" r="10" fill="#2a1d18"/><circle cx="297" cy="294" r="3" fill="#fff"/>
+    <path d="M100 340 L412 340 L396 448 C392 474 372 490 346 490 L166 490 C140 490 120 474 116 448 Z" fill="#d23f27"/>
+    <path d="M300 340 L412 340 L396 448 C392 474 372 490 346 490 L300 490 Z" fill="#a92f1b" opacity=".35"/>
+    <rect x="80" y="326" width="352" height="34" rx="17" fill="#a92f1b"/>
+    <rect x="56" y="378" width="44" height="22" rx="11" fill="#a92f1b"/>
+    <rect x="412" y="378" width="44" height="22" rx="11" fill="#a92f1b"/>
+    <ellipse cx="256" cy="322" rx="28" ry="24" fill="#ec937a"/>
+    <ellipse cx="247" cy="313" rx="8" ry="6" fill="#fff" opacity=".5"/>
+    <circle cx="160" cy="420" r="16" fill="#fff" opacity=".2"/><circle cx="196" cy="450" r="9" fill="#fff" opacity=".2"/></g></svg>
