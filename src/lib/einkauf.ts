@@ -126,8 +126,12 @@ export type Beitrag = {
   quelle: Quelle
   rezept_id: string | null
   wofuer: string // „Curry“ oder „Salat“
+  personen: number // so viele Portionen werden gekocht (inkl. Reste-Tag)
   mengen: Mengen
 }
+
+/** Ein Teil der Herkunftszeile, z. B. „Mi Curry“; bei Rezepten mit Sprungziel */
+export type HerkunftTeil = { text: string; rezept_id: string | null; personen: number }
 
 export type Zeile = {
   art: 'plan'
@@ -137,7 +141,7 @@ export type Zeile = {
   status: 'offen' | Status
   teilweise: boolean
   anzeige: string // was noch zu kaufen ist (oder was gekauft wurde)
-  herkunft: string // „Mi Curry · Do Salat“
+  herkunft: HerkunftTeil[] // „Mi Curry · Do Salat“
   beitraege: Beitrag[]
 }
 
@@ -173,7 +177,7 @@ export function berechneListe(d: EinkaufDaten, tage = naechsteTage(TAGE_AUF_DER_
   let gerichte = 0
 
   const dazu = (e: PlanEintrag, zutatId: string, quelle: Quelle, rezeptId: string | null, wofuer: string,
-    menge: number | null, einheit: string | null, faktor: number) => {
+    menge: number | null, einheit: string | null, faktor: number, personen: number) => {
     const z = zutatVon.get(zutatId)
     if (!z) return
     if (z.grundvorrat) {
@@ -182,7 +186,7 @@ export function berechneListe(d: EinkaufDaten, tage = naechsteTage(TAGE_AUF_DER_
       return
     }
     const k = hakenKey(e.id, zutatId, quelle)
-    const b = beitraege.get(k) ?? { plan_eintrag_id: e.id, datum: e.datum, zutat_id: zutatId, quelle, rezept_id: rezeptId, wofuer, mengen: {} }
+    const b = beitraege.get(k) ?? { plan_eintrag_id: e.id, datum: e.datum, zutat_id: zutatId, quelle, rezept_id: rezeptId, wofuer, personen, mengen: {} }
     const [einh, m] = normiert(menge, einheit, z.einheit)
     b.mengen[einh] = (b.mengen[einh] ?? 0) + m * faktor
     beitraege.set(k, b)
@@ -197,10 +201,10 @@ export function berechneListe(d: EinkaufDaten, tage = naechsteTage(TAGE_AUF_DER_
       const reste = e.doppelt ? resteFuer.get(e.id) : undefined
       const personen = e.personen + (e.doppelt ? (reste?.personen ?? e.personen) : 0)
       const faktor = personen / Math.max(1, r.grundportionen)
-      for (const z of r.zutaten) dazu(e, z.zutat_id, 'rezept', r.id, kurzName(r.name), z.menge, z.einheit, faktor)
+      for (const z of r.zutaten) dazu(e, z.zutat_id, 'rezept', r.id, kurzName(r.name), z.menge, z.einheit, faktor, personen)
     }
     if (e.beilagensalat) {
-      for (const s of d.salat) dazu(e, s.zutat_id, 'salat', null, 'Salat', s.menge, s.einheit, e.personen / 2)
+      for (const s of d.salat) dazu(e, s.zutat_id, 'salat', null, 'Salat', s.menge, s.einheit, e.personen / 2, e.personen)
     }
   }
 
@@ -263,13 +267,13 @@ function kurzName(n: string) {
   return k.length > 26 ? k.slice(0, 24).trimEnd() + '…' : k
 }
 
-function herkunftText(bs: Beitrag[]) {
-  const teile: string[] = []
+function herkunftText(bs: Beitrag[]): HerkunftTeil[] {
+  const teile: HerkunftTeil[] = []
   for (const b of bs) {
-    const t = `${wochentag(b.datum)} ${b.wofuer}`
-    if (!teile.includes(t)) teile.push(t)
+    const text = `${wochentag(b.datum)} ${b.wofuer}`
+    if (!teile.some((t) => t.text === text)) teile.push({ text, rezept_id: b.quelle === 'rezept' ? b.rezept_id : null, personen: b.personen })
   }
-  return teile.join(' · ')
+  return teile
 }
 
 // ---------- Änderungen (mit Warteschlange für offline) ----------------
