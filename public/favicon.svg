@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="100%" height="100%" rx="112" fill="#fff8f3"/><g transform="translate(256 256) scale(1.2162162162162162) translate(-256.0 -305.0)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath><g clip-path="url(#c)"><rect width="512" height="512" fill="#3b2a24"/>
+<rect x="-4" y="-24" width="84" height="84" rx="10" fill="#47332c"/><rect x="-4" y="72" width="84" height="84" rx="10" fill="#47332c"/><rect x="-4" y="168" width="84" height="84" rx="10" fill="#47332c"/><rect x="-4" y="264" width="84" height="84" rx="10" fill="#47332c"/><rect x="92" y="-24" width="84" height="84" rx="10" fill="#47332c"/><rect x="92" y="72" width="84" height="84" rx="10" fill="#47332c"/><rect x="92" y="168" width="84" height="84" rx="10" fill="#47332c"/><rect x="92" y="264" width="84" height="84" rx="10" fill="#47332c"/><rect x="188" y="-24" width="84" height="84" rx="10" fill="#47332c"/><rect x="188" y="72" width="84" height="84" rx="10" fill="#47332c"/><rect x="188" y="168" width="84" height="84" rx="10" fill="#47332c"/><rect x="188" y="264" width="84" height="84" rx="10" fill="#47332c"/><rect x="284" y="-24" width="84" height="84" rx="10" fill="#47332c"/><rect x="284" y="72" width="84" height="84" rx="10" fill="#47332c"/><rect x="284" y="168" width="84" height="84" rx="10" fill="#47332c"/><rect x="284" y="264" width="84" height="84" rx="10" fill="#47332c"/><rect x="380" y="-24" width="84" height="84" rx="10" fill="#47332c"/><rect x="380" y="72" width="84" height="84" rx="10" fill="#47332c"/><rect x="380" y="168" width="84" height="84" rx="10" fill="#47332c"/><rect x="380" y="264" width="84" height="84" rx="10" fill="#47332c"/><rect x="476" y="-24" width="84" height="84" rx="10" fill="#47332c"/><rect x="476" y="72" width="84" height="84" rx="10" fill="#47332c"/><rect x="476" y="168" width="84" height="84" rx="10" fill="#47332c"/><rect x="476" y="264" width="84" height="84" rx="10" fill="#47332c"/>
+<rect x="0" y="366" width="512" height="146" fill="#2a1d18"/>
+<rect x="0" y="356" width="512" height="18" fill="#7a4b2a"/>
+<g fill="#6b5148"><rect x="60" y="0" width="8" height="70"/><circle cx="64" cy="96" r="26"/><rect x="438" y="0" width="8" height="88"/><path d="M420 88 h44 l-6 40 h-32 z"/></g>
+<defs><radialGradient id="g" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#f6b81c" stop-opacity="0.35"/><stop offset="1" stop-color="#f6b81c" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" fill="url(#g)"/><g transform="translate(256 256) scale(1.0416666666666667) translate(-256.0 -276.0)">
+    <path d="M140 140 c-18 -22 18 -34 0 -60" stroke="#d9c2b6" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M372 150 c-18 -22 18 -34 0 -60" stroke="#d9c2b6" stroke-width="12" fill="none" stroke-linecap="round"/>
+    
     <ellipse cx="256" cy="300" rx="92" ry="70" fill="#f8d3bb"/>
     <circle cx="198" cy="316" r="14" fill="#f2a08c" opacity=".55"/>
     <circle cx="314" cy="316" r="14" fill="#f2a08c" opacity=".55"/>
@@ -14,4 +22,4 @@
     <rect x="412" y="378" width="44" height="22" rx="11" fill="#a92f1b"/>
     <ellipse cx="256" cy="322" rx="28" ry="24" fill="#ec937a"/>
     <ellipse cx="247" cy="313" rx="8" ry="6" fill="#fff" opacity=".5"/>
-    <circle cx="160" cy="420" r="16" fill="#fff" opacity=".2"/><circle cx="196" cy="450" r="9" fill="#fff" opacity=".2"/></g></svg>
+    <circle cx="160" cy="420" r="16" fill="#fff" opacity=".2"/><circle cx="196" cy="450" r="9" fill="#fff" opacity=".2"/></g></g></svg>
