@@ -47,6 +47,7 @@ export type RezeptKurz = {
   schlagworte: string[]
   kategorien: string[] // IDs
   zutaten_namen: string[]
+  entwurf: boolean
 }
 
 export type RezeptZutat = {
@@ -65,6 +66,7 @@ export type Rezept = Omit<RezeptKurz, 'zutaten_namen'> & {
   schritte: string[]
   quelle: string | null
   zutaten: RezeptZutat[]
+  unsicher: string[]
 }
 
 // ---------- Laden ------------------------------------------------------
@@ -90,7 +92,7 @@ export async function ladeZutaten(): Promise<Zutat[]> {
 
 export async function ladeRezepte(): Promise<RezeptKurz[]> {
   const { data, error } = await supabase.from('rezepte')
-    .select('id, name, foto_url, mahlzeit, aufwand, umfang, aufwaermbar, zeit_minuten, schlagworte, rezept_kategorien(kategorie_id), rezept_zutaten(zutaten(name))')
+    .select('id, name, foto_url, mahlzeit, aufwand, umfang, aufwaermbar, zeit_minuten, schlagworte, entwurf, rezept_kategorien(kategorie_id), rezept_zutaten(zutaten(name))')
     .order('name')
   if (error) throw error
   return (data as unknown as (RezeptKurz & {
@@ -106,7 +108,7 @@ export async function ladeRezepte(): Promise<RezeptKurz[]> {
 export async function ladeRezept(id: string): Promise<Rezept | null> {
   const { data, error } = await supabase.from('rezepte')
     .select(`id, name, beschreibung, foto_url, mahlzeit, aufwand, umfang, aufwaermbar, zeit_minuten, ruhezeit_minuten,
-      grundportionen, schritte, schlagworte, quelle, rezept_kategorien(kategorie_id),
+      grundportionen, schritte, schlagworte, quelle, entwurf, unsicher, rezept_kategorien(kategorie_id),
       rezept_zutaten(menge, einheit, notiz, position, zutaten(id, name, grundvorrat))`)
     .eq('id', id).maybeSingle()
   if (error) throw error
@@ -164,10 +166,63 @@ export async function speichereRezept(r: RezeptEingabe): Promise<string> {
   return data as string
 }
 
-export async function loescheRezept(id: string, foto: string | null) {
+export async function loescheRezept(id: string, foto: string | null, neueZutaten: string[] = []) {
   const { error } = await supabase.from('rezepte').delete().eq('id', id)
   if (error) throw error
   if (foto) await supabase.storage.from('rezeptfotos').remove([foto])
+  // Beim Verwerfen eines Entwurfs: frisch angelegte Zutaten wieder aus dem Katalog nehmen,
+  // sofern kein anderes Rezept sie benutzt
+  for (const z of neueZutaten) {
+    const { count } = await supabase.from('rezept_zutaten').select('rezept_id', { count: 'exact', head: true }).eq('zutat_id', z)
+    if (count === 0) await supabase.from('zutaten').delete().eq('id', z)
+  }
+}
+
+/** Ein geladenes Rezept wieder in die Form bringen, die rezept_speichern erwartet */
+export function alsEingabe(r: Rezept): RezeptEingabe {
+  return {
+    id: r.id, name: r.name, beschreibung: r.beschreibung ?? '', foto_url: r.foto_url, mahlzeit: r.mahlzeit, aufwand: r.aufwand,
+    umfang: r.umfang, aufwaermbar: r.aufwaermbar, zeit_minuten: r.zeit_minuten, ruhezeit_minuten: r.ruhezeit_minuten,
+    grundportionen: r.grundportionen, quelle: r.quelle ?? '', schritte: r.schritte, schlagworte: r.schlagworte,
+    kategorien: r.kategorien,
+    zutaten: r.zutaten.map((z) => ({ zutat_id: z.zutat_id, name: z.name, menge: z.menge, einheit: z.einheit, notiz: z.notiz ?? '' })),
+  }
+}
+
+// ---------- Entwürfe ---------------------------------------------------
+
+/** Abschnitte der Rezeptansicht, die man einzeln bearbeiten kann */
+export type Teil = 'foto' | 'eckdaten' | 'zutaten' | 'schritte' | 'kategorien' | 'quelle'
+
+/** Welche Unsicher-Marker gehören zu welchem Abschnitt? */
+export function markerVon(teil: Teil, m: string): boolean {
+  const k = markerArt(m)
+  switch (teil) {
+    case 'eckdaten': return ['mahlzeit', 'aufwand', 'umfang', 'aufwaermbar', 'zeit'].includes(k)
+    case 'zutaten': return k === 'portionen' || k === 'zutat' || k === 'neu'
+    case 'schritte': return k === 'schritte'
+    case 'kategorien': return k === 'kategorien'
+    default: return false
+  }
+}
+
+/** „zutat:3|200g Mehl“ → zutat */
+export const markerArt = (m: string) => m.split(/[:|]/, 1)[0]
+
+/** Marker für Zutat an Position i (0-basiert): undefined = nicht markiert, sonst Originalzeile ('' wenn keine) */
+export function zutatMarker(unsicher: string[], i: number): string | undefined {
+  for (const m of unsicher) {
+    const t = /^zutat:(\d+)(?:\|(.*))?$/s.exec(m)
+    if (t && Number(t[1]) === i) return t[2] ?? ''
+  }
+  return undefined
+}
+
+export const neueZutatIds = (unsicher: string[]) => unsicher.filter((m) => m.startsWith('neu:')).map((m) => m.slice(4))
+
+export async function setzeEntwurf(id: string, werte: { entwurf?: boolean; unsicher?: string[] }) {
+  const { error } = await supabase.from('rezepte').update(werte).eq('id', id)
+  if (error) throw error
 }
 
 // ---------- Fotos ------------------------------------------------------

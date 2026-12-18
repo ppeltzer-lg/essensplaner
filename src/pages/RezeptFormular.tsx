@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import { useAuth } from '../lib/auth'
-import { holeBild, type Entwurf } from '../lib/import'
 import {
-  AUFWAND, EINHEITEN, GRUPPEN, MAHLZEITEN, UMFANG, ladeFotoHoch, ladeRezept, loescheFoto, normal, speichereRezept, verkleinereFoto,
-  type Aufwand, type Mahlzeit, type RezeptEingabe, type Umfang,
+  AUFWAND, EINHEITEN, GRUPPEN, MAHLZEITEN, UMFANG, ladeFotoHoch, ladeRezept, loescheFoto, markerArt, markerVon, neueZutatIds,
+  normal, setzeEntwurf, speichereRezept, verkleinereFoto, zutatMarker,
+  type Aufwand, type Mahlzeit, type RezeptEingabe, type Teil, type Umfang,
 } from '../lib/rezepte'
 import { stammdatenNeuLaden, useStammdaten } from '../lib/stammdaten'
 import { supabase, fehlertext } from '../lib/supabase'
@@ -20,10 +20,11 @@ type Zeile = {
   abteilung: string
   grundvorrat: boolean
   original: string
+  pruefen: boolean
 }
 
 const neueZeile = (): Zeile => ({
-  key: crypto.randomUUID(), zutat_id: null, name: '', menge: '', einheit: '', notiz: '', abteilung: '', grundvorrat: false, original: '',
+  key: crypto.randomUUID(), zutat_id: null, name: '', menge: '', einheit: '', notiz: '', abteilung: '', grundvorrat: false, original: '', pruefen: false,
 })
 
 function zahl(s: string): number | null {
@@ -36,8 +37,8 @@ function zahl(s: string): number | null {
 
 const mengeEingabe = (m: number | null) => m === null ? '' : String(Math.round(m * 100) / 100).replace('.', ',')
 
-function hostname(u: string) {
-  try { return new URL(u).hostname.replace(/^www\./, '') } catch { return 'der Webseite' }
+const TEILE: Record<Teil, string> = {
+  foto: 'Foto', eckdaten: 'Eckdaten', zutaten: 'Zutaten', schritte: 'Zubereitung', kategorien: 'Kategorien & Schlagworte', quelle: 'Quelle',
 }
 
 export default function RezeptFormular() {
@@ -45,29 +46,28 @@ export default function RezeptFormular() {
   const nav = useNavigate()
   const { haushalt } = useAuth()
   const { daten } = useStammdaten()
-  const ort = useLocation()
-  // Entwurf aus dem Import (Link/Foto) – das Formular ist dann die Prüfansicht
-  const [entwurf] = useState<Entwurf | undefined>(() => id ? undefined : (ort.state as { entwurf?: Entwurf } | null)?.entwurf)
-  const e0 = entwurf
+  // ?teil=zutaten → nur diesen Abschnitt bearbeiten (Stift in der Rezeptansicht)
+  const [suche] = useSearchParams()
+  const t0 = suche.get('teil')
+  const teil: Teil | null = id && t0 && t0 in TEILE ? t0 as Teil : null
+  const zeige = (t: Teil) => !teil || teil === t
 
   const [laedt, setLaedt] = useState(Boolean(id))
-  const [name, setName] = useState(e0?.name ?? '')
-  const [beschreibung, setBeschreibung] = useState(e0?.beschreibung ?? '')
-  const [mahlzeit, setMahlzeit] = useState<Mahlzeit>(e0?.mahlzeit ?? 'hauptgericht')
-  const [aufwand, setAufwand] = useState<Aufwand>(e0?.aufwand ?? 'mittel')
-  const [umfang, setUmfang] = useState<Umfang>(e0?.umfang ?? 'vollwertig')
-  const [aufwaermbar, setAufwaermbar] = useState(e0?.aufwaermbar ?? false)
-  const [zeit, setZeit] = useState(e0?.zeit_minuten ? String(e0.zeit_minuten) : '')
-  const [ruhe, setRuhe] = useState(e0?.ruhezeit_minuten ? String(e0.ruhezeit_minuten) : '')
-  const [portionen, setPortionen] = useState(e0?.grundportionen ?? 2)
-  const [quelle, setQuelle] = useState(e0?.quelle ?? '')
-  const [zeilen, setZeilen] = useState<Zeile[]>(() => e0?.zutaten.length ? e0.zutaten.map((z) => ({
-    key: crypto.randomUUID(), zutat_id: z.zutat_id, name: z.name, menge: mengeEingabe(z.menge), einheit: z.einheit ?? '',
-    notiz: z.notiz, abteilung: z.abteilung, grundvorrat: z.grundvorrat, original: z.original,
-  })) : [neueZeile()])
-  const [schritte, setSchritte] = useState<string[]>(e0?.schritte.length ? e0.schritte : [''])
-  const [kategorien, setKategorien] = useState<string[]>(e0?.kategorien ?? [])
-  const [schlagworte, setSchlagworte] = useState<string[]>(e0?.schlagworte ?? [])
+  const [name, setName] = useState('')
+  const [beschreibung, setBeschreibung] = useState('')
+  const [mahlzeit, setMahlzeit] = useState<Mahlzeit>('hauptgericht')
+  const [aufwand, setAufwand] = useState<Aufwand>('mittel')
+  const [umfang, setUmfang] = useState<Umfang>('vollwertig')
+  const [aufwaermbar, setAufwaermbar] = useState(false)
+  const [zeit, setZeit] = useState('')
+  const [ruhe, setRuhe] = useState('')
+  const [portionen, setPortionen] = useState(2)
+  const [quelle, setQuelle] = useState('')
+  const [zeilen, setZeilen] = useState<Zeile[]>(() => [neueZeile()])
+  const [schritte, setSchritte] = useState<string[]>([''])
+  const [kategorien, setKategorien] = useState<string[]>([])
+  const [schlagworte, setSchlagworte] = useState<string[]>([])
+  const [unsicher, setUnsicher] = useState<string[]>([])
   const [neuesWort, setNeuesWort] = useState('')
   const [alleWorte, setAlleWorte] = useState<string[]>([])
 
@@ -92,10 +92,15 @@ export default function RezeptFormular() {
       setRuhe(r.ruhezeit_minuten ? String(r.ruhezeit_minuten) : ''); setPortionen(r.grundportionen)
       setQuelle(r.quelle ?? ''); setKategorien(r.kategorien); setSchlagworte(r.schlagworte); setFotoPfad(r.foto_url)
       setSchritte(r.schritte.length ? r.schritte : [''])
-      setZeilen(r.zutaten.length ? r.zutaten.map((z) => ({
-        key: crypto.randomUUID(), zutat_id: z.zutat_id, name: z.name, menge: mengeEingabe(z.menge),
-        einheit: z.einheit ?? '', notiz: z.notiz ?? '', abteilung: '', grundvorrat: z.grundvorrat, original: '',
-      })) : [neueZeile()])
+      setUnsicher(r.unsicher)
+      setZeilen(r.zutaten.length ? r.zutaten.map((z, i) => {
+        const original = zutatMarker(r.unsicher, i)
+        return {
+          key: crypto.randomUUID(), zutat_id: z.zutat_id, name: z.name, menge: mengeEingabe(z.menge),
+          einheit: z.einheit ?? '', notiz: z.notiz ?? '', abteilung: '', grundvorrat: z.grundvorrat,
+          original: original ?? '', pruefen: original !== undefined,
+        }
+      }) : [neueZeile()])
     }).catch((e) => setFehler(fehlertext(e))).finally(() => setLaedt(false))
   }, [id])
 
@@ -110,17 +115,12 @@ export default function RezeptFormular() {
 
   useEffect(() => () => { if (vorschau) URL.revokeObjectURL(vorschau) }, [vorschau])
 
-  // Beim Import: Bild der Rezeptseite als Foto übernehmen
-  useEffect(() => {
-    if (!entwurf?.bild_url) return
-    let aktiv = true
-    holeBild(entwurf.bild_url).then((datei) => { if (aktiv && datei) fotoGewaehlt(datei) })
-    return () => { aktiv = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entwurf])
-
   const katalog = useMemo(() => new Map(daten?.zutaten.map((z) => [normal(z.name), z]) ?? []), [daten])
   const standardAbteilung = daten?.abteilungen[0]?.name ?? ''
+  // Zutaten, die der Import neu angelegt hat: Abteilung und Vorrat dürfen hier noch angepasst werden
+  const frischImKatalog = useMemo(() => new Set(neueZutatIds(unsicher)), [unsicher])
+  const katalogEintrag = useMemo(() => new Map(daten?.zutaten.map((z) => [z.id, z]) ?? []), [daten])
+  const abteilungName = (abteilungId: string | null) => daten?.abteilungen.find((a) => a.id === abteilungId)?.name ?? standardAbteilung
 
   function zeileAendern(key: string, teil: Partial<Zeile>) {
     setZeilen((zs) => zs.map((z) => {
@@ -179,6 +179,20 @@ export default function RezeptFormular() {
       }
       const neueId = await speichereRezept(eingabe)
       if (fotoPfad && fotoPfad !== foto) await loescheFoto(fotoPfad)
+      // Frisch importierte Zutaten: geänderte Abteilung / Vorrat im Katalog nachziehen
+      for (const z of zeilen) {
+        const k = z.zutat_id ? katalogEintrag.get(z.zutat_id) : undefined
+        if (!k || !frischImKatalog.has(k.id)) continue
+        const abt = daten?.abteilungen.find((a) => a.name === (z.abteilung || abteilungName(k.abteilung_id)))
+        if ((abt && abt.id !== k.abteilung_id) || z.grundvorrat !== k.grundvorrat) {
+          await supabase.from('zutaten').update({ abteilung_id: abt?.id ?? k.abteilung_id, grundvorrat: z.grundvorrat }).eq('id', k.id)
+        }
+      }
+      // Was hier bearbeitet wurde, gilt als geprüft: gelbe Marker dieses Abschnitts verschwinden
+      if (id && unsicher.length) {
+        const rest = unsicher.filter((m) => teil ? !markerVon(teil, m) : markerArt(m) === 'hinweis')
+        if (rest.length !== unsicher.length) await setzeEntwurf(id, { unsicher: rest })
+      }
       stammdatenNeuLaden().catch(() => {})
       nav(`/rezepte/${neueId}`, { replace: true })
     } catch (err) {
@@ -190,7 +204,6 @@ export default function RezeptFormular() {
 
   if (laedt || !daten) return <div className="spinner" aria-label="Lädt" />
 
-  const neuAnzahl = zeilen.filter((z) => z.name.trim() && !z.zutat_id).length
   const kategorieNamen = daten.kategorien.filter((k) => kategorien.includes(k.id)).map((k) => k.name)
   const zeigeFoto = vorschau || (fotoPfad && !fotoWeg)
   const wortVorschlaege = alleWorte.filter((w) => !schlagworte.includes(w) &&
@@ -200,24 +213,15 @@ export default function RezeptFormular() {
     <main className="page">
       <div className="kopf">
         <div>
-          <p className="kicker">{id ? 'Bearbeiten' : entwurf ? 'Importiert – bitte prüfen' : 'Neues Rezept'}</p>
+          <p className="kicker">{teil ? `${TEILE[teil]} bearbeiten` : id ? 'Bearbeiten' : 'Neues Rezept'}</p>
           <h1>{name.trim() || (id ? 'Rezept' : 'Was kochen wir?')}</h1>
         </div>
         <Link to={id ? `/rezepte/${id}` : '/rezepte'} className="rundknopf flach" aria-label="Abbrechen">✕</Link>
       </div>
 
-      {entwurf && (
-        <section className="card stack-s importband">
-          <b>📥 {entwurf.herkunft === 'foto' ? 'Von Claude vom Foto gelesen' : `Übernommen von ${hostname(entwurf.quelle)}`}{entwurf.herkunft === 'link-ki' ? ' (mit Claude)' : ''}</b>
-          <p className="klein">Bitte kurz durchsehen und korrigieren – gespeichert wird erst unten mit „Rezept speichern“.
-            {neuAnzahl > 0 && <> {neuAnzahl === 1 ? '1 Zutat ist' : `${neuAnzahl} Zutaten sind`} <span className="badge neu">neu</span> und {neuAnzahl === 1 ? 'kommt' : 'kommen'} in euren Katalog.</>}</p>
-          {entwurf.hinweis && <p className="klein importhinweis">⚠️ {entwurf.hinweis}</p>}
-        </section>
-      )}
-
       <form className="stack" onSubmit={speichern} noValidate>
         {/* ---------- Foto ---------- */}
-        <section className="card stack fotokarte">
+        {zeige('foto') && <section className="card stack fotokarte">
           <div className="fotobuehne">
             <RezeptBild pfad={fotoWeg ? null : fotoPfad} vorschau={vorschau} name={name || 'Rezept'}
               emoji={gerichtEmoji(name, kategorieNamen, mahlzeit)} gross />
@@ -233,10 +237,10 @@ export default function RezeptFormular() {
           <input ref={galerie} type="file" accept="image/*" hidden
             onChange={(e) => { fotoGewaehlt(e.target.files?.[0]); e.target.value = '' }} />
           <p className="muted klein center">Foto ist freiwillig – ohne Foto zeigen wir einen gezeichneten Teller.</p>
-        </section>
+        </section>}
 
         {/* ---------- Grunddaten ---------- */}
-        <section className="card stack">
+        {zeige('eckdaten') && <section className="card stack">
           <div className="field">
             <label htmlFor="name">Name des Gerichts</label>
             <input id="name" className="input" maxLength={120} value={name} onChange={(e) => setName(e.target.value)}
@@ -299,10 +303,10 @@ export default function RezeptFormular() {
                 onChange={(e) => setRuhe(e.target.value.replace(/\D/g, ''))} placeholder="–" /><span>Min.</span></div>
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* ---------- Zutaten ---------- */}
-        <section className="card stack">
+        {zeige('zutaten') && <section className="card stack">
           <div className="kopf">
             <h2>Zutaten</h2>
             <div className="stepper" role="group" aria-label="Grundportionen">
@@ -318,9 +322,11 @@ export default function RezeptFormular() {
 
           <div className="zutateneingabe">
             {zeilen.map((z) => {
-              const neu = z.name.trim() !== '' && !z.zutat_id
+              const k = z.zutat_id ? katalogEintrag.get(z.zutat_id) : undefined
+              const ausImport = !!k && frischImKatalog.has(k.id)
+              const neu = (z.name.trim() !== '' && !z.zutat_id) || ausImport
               return (
-                <div key={z.key} className="zutatzeile">
+                <div key={z.key} className={`zutatzeile${z.pruefen && !zahl(z.menge) ? ' pruefen' : ''}`}>
                   <div className="zz-oben">
                     <input className="input menge" inputMode="decimal" placeholder="Menge" value={z.menge}
                       onChange={(e) => zeileAendern(z.key, { menge: e.target.value })} aria-label="Menge" />
@@ -339,7 +345,7 @@ export default function RezeptFormular() {
                   {neu && (
                     <div className="neuezutat">
                       <span className="badge neu">neu</span>
-                      <select className="input" value={z.abteilung || standardAbteilung} aria-label="Abteilung im Supermarkt"
+                      <select className="input" value={z.abteilung || (k ? abteilungName(k.abteilung_id) : standardAbteilung)} aria-label="Abteilung im Supermarkt"
                         onChange={(e) => zeileAendern(z.key, { abteilung: e.target.value })}>
                         {daten.abteilungen.map((a) => <option key={a.id}>{a.name}</option>)}
                       </select>
@@ -355,10 +361,10 @@ export default function RezeptFormular() {
           </div>
           <button type="button" className="btn ghost" onClick={() => setZeilen([...zeilen, neueZeile()])}>＋ Zutat</button>
           <p className="muted klein">„Vorrat“ = haben wir immer da (Salz, Öl …), kommt nicht auf die Einkaufsliste.</p>
-        </section>
+        </section>}
 
         {/* ---------- Schritte ---------- */}
-        <section className="card stack">
+        {zeige('schritte') && <section className="card stack">
           <h2>Zubereitung</h2>
           <ol className="schritteingabe">
             {schritte.map((s, i) => (
@@ -381,10 +387,10 @@ export default function RezeptFormular() {
           </ol>
           <button type="button" className="btn ghost" onClick={() => setSchritte([...schritte, ''])}>＋ Schritt</button>
           <p className="muted klein">Tipp: Längeren Text mit Leerzeilen einfügen – wird automatisch in Schritte aufgeteilt.</p>
-        </section>
+        </section>}
 
         {/* ---------- Kategorien ---------- */}
-        <section className="card stack">
+        {zeige('kategorien') && <section className="card stack">
           <h2>Kategorien</h2>
           {GRUPPEN.map((g) => (
             <div key={g.id} className="stack-s">
@@ -399,10 +405,10 @@ export default function RezeptFormular() {
               </div>
             </div>
           ))}
-        </section>
+        </section>}
 
         {/* ---------- Schlagworte ---------- */}
-        <section className="card stack">
+        {zeige('kategorien') && <section className="card stack">
           <h2>Schlagworte</h2>
           <p className="muted klein">Frei wählbar: Küche, Anlass, Saison, Persönliches, Gesundheit …</p>
           {schlagworte.length > 0 && (
@@ -425,20 +431,20 @@ export default function RezeptFormular() {
               {wortVorschlaege.map((w) => <button key={w} type="button" className="chip leise" onClick={() => wortHinzu(w)}>＋ {w}</button>)}
             </div>
           )}
-        </section>
+        </section>}
 
         {/* ---------- Quelle ---------- */}
-        <section className="card stack">
+        {zeige('quelle') && <section className="card stack">
           <div className="field">
             <label htmlFor="quelle">Quelle <span className="muted">(optional)</span></label>
             <input id="quelle" className="input" value={quelle} onChange={(e) => setQuelle(e.target.value)}
               placeholder="Link oder z. B. „Omas Kochbuch, S. 42“" />
           </div>
-        </section>
+        </section>}
 
         {fehler && <div className="error">{fehler}</div>}
         <div className="speicherleiste">
-          <button className="btn block" disabled={speichert || fotoArbeit}>{speichert ? 'Speichert …' : id ? '✓ Änderungen speichern' : '✓ Rezept speichern'}</button>
+          <button className="btn block" disabled={speichert || fotoArbeit}>{speichert ? 'Speichert …' : teil ? '✓ Übernehmen' : id ? '✓ Änderungen speichern' : '✓ Rezept speichern'}</button>
         </div>
       </form>
     </main>

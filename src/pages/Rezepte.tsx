@@ -11,11 +11,12 @@ import Wichtel from '../components/Wichtel'
 
 const FILTER_KEY = 'essensplaner-rezeptfilter'
 
-type Filter = { suche: string; mahlzeit: Mahlzeit | null; aufwand: Aufwand[]; kategorien: string[] }
+type Filter = { suche: string; mahlzeit: Mahlzeit | null; aufwand: Aufwand[]; kategorien: string[]; entwuerfe: boolean }
+const LEER: Filter = { suche: '', mahlzeit: null, aufwand: [], kategorien: [], entwuerfe: false }
 
 function ladeFilter(): Filter {
-  try { return { suche: '', mahlzeit: null, aufwand: [], kategorien: [], ...JSON.parse(sessionStorage.getItem(FILTER_KEY) ?? '{}') } }
-  catch { return { suche: '', mahlzeit: null, aufwand: [], kategorien: [] } }
+  try { return { ...LEER, ...JSON.parse(sessionStorage.getItem(FILTER_KEY) ?? '{}') } }
+  catch { return LEER }
 }
 
 export default function Rezepte() {
@@ -44,6 +45,7 @@ export default function Rezepte() {
       if (g) jeGruppe.set(g, (jeGruppe.get(g) ?? new Set()).add(id))
     }
     return rezepte.filter((r) => {
+      if (filter.entwuerfe && !r.entwurf) return false
       if (filter.mahlzeit && r.mahlzeit !== filter.mahlzeit) return false
       if (filter.aufwand.length && !filter.aufwand.includes(r.aufwand)) return false
       for (const ids of jeGruppe.values()) if (!r.kategorien.some((k) => ids.has(k))) return false
@@ -55,6 +57,7 @@ export default function Rezepte() {
   }, [rezepte, filter, katName])
 
   const anzahlFilter = filter.aufwand.length + filter.kategorien.length
+  const entwuerfe = rezepte?.filter((r) => r.entwurf).length ?? 0
   const umschalten = <T,>(liste: T[], x: T) => liste.includes(x) ? liste.filter((y) => y !== x) : [...liste, x]
 
   return (
@@ -66,6 +69,13 @@ export default function Rezepte() {
         </div>
         {rezepte && <span className="zaehler">{rezepte.length}</span>}
       </div>
+
+      {rezepte && rezepte.length > 0 && (
+        <div className="listenknoepfe">
+          <Link to="/rezepte/neu" className="btn">＋ Neues Rezept</Link>
+          <Link to="/rezepte/import" className="btn ghost">📥 Aus Link oder Foto</Link>
+        </div>
+      )}
 
       <div className="suche">
         <span aria-hidden>🔎</span>
@@ -89,6 +99,12 @@ export default function Rezepte() {
       </div>
 
       <div className="chips scroll" role="group" aria-label="Aufwand">
+        {(entwuerfe > 0 || filter.entwuerfe) && (
+          <button type="button" className="chip entwurfchip" aria-pressed={filter.entwuerfe}
+            onClick={() => setFilter({ ...filter, entwuerfe: !filter.entwuerfe })}>
+            📝 {entwuerfe === 1 ? '1 Entwurf' : `${entwuerfe} Entwürfe`} prüfen
+          </button>
+        )}
         {(Object.keys(AUFWAND) as Aufwand[]).map((a) => (
           <button key={a} type="button" className="chip" aria-pressed={filter.aufwand.includes(a)}
             onClick={() => setFilter({ ...filter, aufwand: umschalten(filter.aufwand, a) })}>
@@ -120,7 +136,7 @@ export default function Rezepte() {
           ))}
           <div className="row">
             <button type="button" className="btn ghost" style={{ flex: 1 }}
-              onClick={() => setFilter({ suche: '', mahlzeit: null, aufwand: [], kategorien: [] })}>Zurücksetzen</button>
+              onClick={() => setFilter(LEER)}>Zurücksetzen</button>
             <button type="button" className="btn" style={{ flex: 1 }} onClick={() => setPanel(false)}>
               {treffer.length} anzeigen
             </button>
@@ -156,6 +172,7 @@ export default function Rezepte() {
               <div className="bildrahmen">
                 <RezeptBild pfad={r.foto_url} name={r.name} emoji={gerichtEmoji(r.name, kats, r.mahlzeit)} />
                 <span className={`aufwandpunkt ${r.aufwand}`} title={AUFWAND[r.aufwand].text} />
+                {r.entwurf && <span className="entwurfmarke">📝 Entwurf</span>}
               </div>
               <div className="karteninhalt">
                 <b>{r.name}</b>
@@ -169,9 +186,6 @@ export default function Rezepte() {
           )
         })}
       </div>
-
-      <Link to="/rezepte/import" className="fab zweit" aria-label="Rezept aus Link oder Foto holen">📥</Link>
-      <Link to="/rezepte/neu" className="fab" aria-label="Neues Rezept">＋</Link>
     </main>
   )
 }
