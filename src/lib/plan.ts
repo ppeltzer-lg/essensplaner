@@ -190,7 +190,8 @@ export function vorschlaege(x: VorschlagEingabe): Vorschlag[] {
     return r && !e?.reste_von && istFleisch(r)
   }).length
 
-  const bewertet = x.rezepte.filter((r) => r.mahlzeit === 'hauptgericht').map((r) => {
+  // Entwürfe erst vorschlagen, wenn sie fertig geprüft sind (von Hand einplanen geht trotzdem)
+  const bewertet = x.rezepte.filter((r) => r.mahlzeit === 'hauptgericht' && !r.entwurf).map((r) => {
     let s = 0
     const gruende: string[] = [], hinweise: string[] = []
     if (cheat) {

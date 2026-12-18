@@ -1,6 +1,9 @@
 // Rezept-Import: Link oder Foto → Entwurf für die Prüfansicht im Rezeptformular
 import type { ImportAnfrage, ImportAntwort, ImportKatalog, KiRezept, RohRezept } from '../../shared/rezept-import'
-import { normal, type Aufwand, type Kategorie, type Mahlzeit, type Umfang, type Zutat } from './rezepte'
+import {
+  ladeFotoHoch, ladeRezept, normal, setzeEntwurf, speichereRezept, verkleinereFoto,
+  type Aufwand, type Kategorie, type Mahlzeit, type Umfang, type Zutat,
+} from './rezepte'
 import type { Stammdaten } from './stammdaten'
 import { supabase } from './supabase'
 
@@ -35,6 +38,8 @@ export type Entwurf = {
   zutaten: EntwurfZutat[]
   bild_url: string | null
   hinweis: string | null
+  /** Was nur geraten ist (Marker wie in rezepte.unsicher, ohne Zutaten) */
+  unsicher: string[]
 }
 
 // ---------- Server aufrufen ----------
@@ -398,6 +403,9 @@ export function ausRoh(roh: RohRezept, quelle: string, d: Stammdaten): Entwurf {
       .map(leseZutatenzeile), d),
     bild_url: roh.bild_url,
     hinweis: roh.portionen ? null : 'Die Seite nennt keine Portionen – wir haben 4 angenommen.',
+    // Ohne KI sind Aufwand, Umfang, Aufwärmbarkeit und Kategorien nur aus Titel und Zeit geschätzt
+    unsicher: ['aufwand', 'umfang', 'aufwaermbar', 'kategorien',
+      ...(roh.portionen ? [] : ['portionen']), ...(roh.zeit_minuten ? [] : ['zeit']), ...(roh.schritte.length ? [] : ['schritte'])],
   }
 }
 
@@ -426,6 +434,8 @@ export function ausKi(r: KiRezept, quelle: string, bildUrl: string | null, herku
     zutaten: abschliessen(zeilen, d, (i) => ({ abteilung: r.zutaten[i]?.abteilung ?? '', grundvorrat: r.zutaten[i]?.grundvorrat ?? false })),
     bild_url: bildUrl,
     hinweis: r.hinweis,
+    unsicher: [...(katIds.size ? [] : ['kategorien']), ...(r.portionen ? [] : ['portionen']),
+      ...(r.zeit_minuten && r.zeit_minuten > 0 ? [] : ['zeit']), ...(r.schritte.some((x) => x.trim()) ? [] : ['schritte'])],
   }
 }
 
@@ -435,4 +445,43 @@ export async function schonVorhanden(quelle: string): Promise<{ id: string; name
   const ohne = quelle.replace(/[?#].*$/, '')
   const { data } = await supabase.from('rezepte').select('id, name, quelle').ilike('quelle', `${ohne.replace(/[%_]/g, '\\$&')}%`).limit(1)
   return data?.[0] ? { id: data[0].id, name: data[0].name } : null
+}
+
+// ---------- Entwurf sofort speichern ----------
+
+/**
+ * Speichert den Import gleich als Entwurf in der Sammlung (mit Foto der Seite)
+ * und merkt sich, was nur geraten ist. Gibt die Rezept-ID zurück.
+ */
+export async function speichereEntwurf(e: Entwurf, haushaltId: string, d: Stammdaten): Promise<string> {
+  let foto: string | null = null
+  if (e.bild_url) {
+    try {
+      const datei = await holeBild(e.bild_url)
+      if (datei) foto = await ladeFotoHoch(haushaltId, await verkleinereFoto(datei))
+    } catch { foto = null } // ohne Foto geht es auch
+  }
+  const zutaten = e.zutaten.filter((z) => z.name.trim())
+  const id = await speichereRezept({
+    id: null, name: e.name.trim() || 'Neues Rezept', beschreibung: e.beschreibung, foto_url: foto, mahlzeit: e.mahlzeit,
+    aufwand: e.aufwand, umfang: e.umfang, aufwaermbar: e.aufwaermbar, zeit_minuten: e.zeit_minuten,
+    ruhezeit_minuten: e.ruhezeit_minuten, grundportionen: e.grundportionen, quelle: e.quelle, schritte: e.schritte,
+    schlagworte: e.schlagworte, kategorien: e.kategorien,
+    zutaten: zutaten.map((z) => ({
+      zutat_id: z.zutat_id, name: z.name.trim(), menge: z.menge, einheit: z.einheit, notiz: z.notiz,
+      abteilung: z.abteilung || d.abteilungen[0]?.name, grundvorrat: z.grundvorrat,
+    })),
+  })
+
+  const unsicher = [...e.unsicher]
+  zutaten.forEach((z, i) => {
+    if (z.menge === null && !z.grundvorrat) unsicher.push(`zutat:${i}${z.original ? `|${z.original}` : ''}`)
+  })
+  // Zutaten, die erst jetzt in den Katalog gekommen sind
+  const bekannt = new Set(d.zutaten.map((z) => z.id))
+  const r = await ladeRezept(id)
+  for (const z of r?.zutaten ?? []) if (!bekannt.has(z.zutat_id)) unsicher.push(`neu:${z.zutat_id}`)
+  if (e.hinweis) unsicher.push(`hinweis:${e.hinweis}`)
+  await setzeEntwurf(id, { entwurf: true, unsicher: [...new Set(unsicher)] })
+  return id
 }

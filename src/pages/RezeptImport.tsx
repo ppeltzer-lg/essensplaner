@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { findeLink, importiereFotos, importiereLink, schonVorhanden, type Entwurf } from '../lib/import'
-import { useStammdaten } from '../lib/stammdaten'
+import { useAuth } from '../lib/auth'
+import { findeLink, importiereFotos, importiereLink, schonVorhanden, speichereEntwurf, type Entwurf } from '../lib/import'
+import { stammdatenNeuLaden, useStammdaten } from '../lib/stammdaten'
 import { fehlertext } from '../lib/supabase'
 
-type Arbeit = null | 'link' | 'foto'
+type Arbeit = null | 'link' | 'foto' | 'speichern'
 
 export default function RezeptImport() {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
   const { daten } = useStammdaten()
+  const { haushalt } = useAuth()
 
   const [url, setUrl] = useState('')
   const [fotos, setFotos] = useState<{ datei: File; vorschau: string }[]>([])
@@ -22,8 +24,18 @@ export default function RezeptImport() {
 
   useEffect(() => () => fotos.forEach((f) => URL.revokeObjectURL(f.vorschau)), [fotos])
 
-  function weiter(entwurf: Entwurf) {
-    nav('/rezepte/neu', { state: { entwurf } })
+  /** Import gleich als Entwurf speichern und in der normalen Ansicht zum Prüfen öffnen */
+  async function weiter(entwurf: Entwurf) {
+    if (!haushalt || !daten) return
+    setArbeit('speichern'); setFehler(''); setDoppelt(null)
+    try {
+      const id = await speichereEntwurf(entwurf, haushalt.id, daten)
+      stammdatenNeuLaden().catch(() => {})
+      nav(`/rezepte/${id}`, { replace: true })
+    } catch (e) {
+      setFehler(fehlertext(e))
+      setArbeit(null)
+    }
   }
 
   async function linkHolen(adresse = url) {
@@ -34,7 +46,8 @@ export default function RezeptImport() {
       const entwurf = await importiereLink(link, daten)
       const da = await schonVorhanden(entwurf.quelle).catch(() => null)
       if (da) { setDoppelt({ ...da, entwurf }); return }
-      weiter(entwurf)
+      await weiter(entwurf)
+      return
     } catch (e) {
       setFehler(fehlertext(e))
     } finally {
@@ -74,7 +87,8 @@ export default function RezeptImport() {
     if (!fotos.length || !daten) return
     setArbeit('foto'); setFehler('')
     try {
-      weiter(await importiereFotos(fotos.map((f) => f.datei), daten))
+      await weiter(await importiereFotos(fotos.map((f) => f.datei), daten))
+      return
     } catch (e) {
       setFehler(fehlertext(e))
     } finally {
@@ -88,11 +102,11 @@ export default function RezeptImport() {
     return (
       <main className="page">
         <div className="card center stack importlaedt">
-          <span className="import-ico" aria-hidden>{arbeit === 'foto' ? '📸' : '🔗'}</span>
-          <h2>{arbeit === 'foto' ? 'Claude liest das Rezept …' : 'Rezept wird geholt …'}</h2>
+          <span className="import-ico" aria-hidden>{arbeit === 'foto' ? '📸' : arbeit === 'speichern' ? '📝' : '🔗'}</span>
+          <h2>{arbeit === 'foto' ? 'Claude liest das Rezept …' : arbeit === 'speichern' ? 'Wird als Entwurf abgelegt …' : 'Rezept wird geholt …'}</h2>
           <p className="muted">{arbeit === 'foto'
             ? 'Das dauert meist 20 bis 60 Sekunden. Gleich kannst du alles prüfen.'
-            : 'Einen Moment. Danach kannst du alles prüfen, bevor es gespeichert wird.'}</p>
+            : 'Einen Moment. Danach seht ihr das Rezept als Entwurf und könnt alles prüfen.'}</p>
           <div className="spinner klein" />
         </div>
       </main>
