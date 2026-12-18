@@ -6,3 +6,8 @@ dev-dist
 *.local
 .DS_Store
 *.tsbuildinfo
+
+# Kompilierte Kopien der TypeScript-Dateien: Vite würde sie den .ts/.tsx-Quellen vorziehen
+src/**/*.js
+shared/**/*.js
+vite.config.js
