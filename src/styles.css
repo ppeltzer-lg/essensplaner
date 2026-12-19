@@ -354,9 +354,18 @@ a.quelle:hover { color: var(--tom); }
 
 .zutateneingabe { display: flex; flex-direction: column; gap: 12px; }
 .zutatzeile { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
-.zz-oben { display: grid; grid-template-columns: 70px 82px 1fr 34px; gap: 6px; align-items: center; }
-.zz-oben .input, .zutatzeile .input { padding: 11px 10px; font-size: 16px; border-radius: 12px; }
-.zutatzeile .notiz { padding: 7px 10px; font-size: 14px; background: transparent; border-style: dashed; }
+/* Name volle Breite (immer ganz lesbar), darunter Menge · Einheit · Notiz */
+.zz-name { display: grid; grid-template-columns: 1fr 34px; gap: 6px; align-items: center; }
+.zz-name .zname { font-weight: 700; }
+.zz-menge { display: grid; grid-template-columns: 76px 86px minmax(0, 1fr); gap: 6px; align-items: center; }
+.zutatzeile .input { padding: 11px 10px; font-size: 16px; border-radius: 12px; }
+.zutatzeile .notiz { font-size: 15px; background: transparent; border-style: dashed; }
+.katinfo {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+  background: var(--chip); color: var(--soft); border-radius: 99px; padding: 4px 10px; font-size: 13px; font-weight: 700;
+}
+.katinfo span[aria-hidden] { font-size: 11px; opacity: .7; }
+.katinfo:hover { color: var(--ink); }
 .neuezutat { display: flex; align-items: center; gap: 8px; }
 .neuezutat select { flex: 1; padding: 7px 30px 7px 10px !important; font-size: 14px !important; }
 .badge.neu { margin: 0; }
@@ -804,3 +813,105 @@ h2 .stift { width: 30px; height: 30px; font-size: 13px; }
 .chip.entwurfchip { background: var(--sbg); color: var(--sink); border-color: var(--saf); }
 .chip.entwurfchip[aria-pressed="true"] { background: var(--saf); color: #3a2a00; }
 .bildrahmen > .entwurfmarke { width: auto; height: auto; }
+
+/* =====================================================================
+   Rezept-Werkstatt am PC
+   ===================================================================== */
+.nur-breit { display: none !important; }
+@media (min-width: 1000px) { .nur-breit { display: inline-flex !important; } }
+
+.werkstatt { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100dvh; }
+.ws-liste {
+  position: sticky; top: 0; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  padding: 20px 16px; border-right: 1px solid var(--line); background: var(--card);
+}
+.ws-kopf { display: flex; flex-direction: column; gap: 4px; }
+.ws-kopf .quelle { text-align: left; font-size: 14px; }
+.ws-kopf h1 { font-size: 24px; }
+.ws-liste .chips { flex-wrap: wrap; }
+.ws-liste .chip small { opacity: .7; margin-left: 2px; }
+.ws-rezepte { list-style: none; margin: 0 -8px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ws-rezepte button {
+  width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; cursor: pointer;
+  text-align: left; padding: 6px 8px; border-radius: 12px;
+}
+.ws-rezepte button:hover { background: var(--chip); }
+.ws-rezepte button[aria-current='true'] { background: var(--tsoft); box-shadow: inset 3px 0 0 var(--tom); }
+.ws-bild { flex: none; width: 42px; height: 42px; border-radius: 10px; overflow: hidden; display: block; }
+.ws-bild > * { width: 100%; height: 100%; object-fit: cover; }
+.ws-bild .teller-emoji { font-size: 16px; }
+.ws-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ws-text b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-text small { font-size: 12.5px; color: var(--soft); }
+.ws-editor { padding: 22px 28px 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.ws-meldung { background: var(--hbg); color: var(--herb); font-weight: 700; border-radius: 14px; padding: 9px 14px; font-size: 15px; }
+.ws-leer { max-width: 560px; margin: 60px auto; padding: 36px; }
+.ws-schmal { display: none; }
+
+.werkstatt-editor { display: flex; flex-direction: column; gap: 16px; max-width: 1500px; }
+.we-raster { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.we-haupt, .we-seite { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.we-seite .fotobuehne { height: 190px; }
+/* Unter 1600 px Breite: Zutaten bekommen die volle Breite, Foto & Eckdaten darunter nebeneinander */
+@media (max-width: 1599px) {
+  .we-raster { grid-template-columns: 1fr; }
+  .we-seite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .we-seite > .we-klapp { grid-column: 1 / -1; }
+}
+.we-klapp summary { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; cursor: pointer; list-style: none; }
+.we-klapp summary::-webkit-details-marker { display: none; }
+.we-klapp summary h2::before { content: '▸ '; color: var(--soft); }
+.we-klapp[open] summary h2::before { content: '▾ '; }
+.we-klapp[open] summary { margin-bottom: 14px; }
+.we-klapp .card { box-shadow: none; padding: 0; border: 0; }
+.fotokarte.ziehtbild { outline: 3px dashed var(--tom); outline-offset: -6px; }
+.fotoziel {
+  position: absolute; inset: 0; display: grid; place-items: center; background: rgba(210, 63, 39, .18);
+  color: var(--ink); font-weight: 800; font-family: var(--head); font-size: 18px;
+}
+.we-leiste { bottom: 0; padding: 12px 0 16px; }
+.we-leiste .row { justify-content: flex-end; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line);
+  border-radius: 18px; padding: 10px 12px; box-shadow: var(--shadow); }
+.we-status { margin-right: auto; }
+.we-leiste .haken { margin-right: 8px; }
+.segmented.klein { padding: 3px; border-radius: 12px; }
+.segmented.klein button { padding: 6px 12px; font-size: 14px; border-radius: 9px; flex: none; }
+.schrittblock { font-size: 16px; line-height: 1.55; padding: 14px 16px; border-radius: 14px; }
+
+.zutattabelle-rahmen { overflow-x: auto; margin: 0 -6px; }
+.zutattabelle { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; }
+.zutattabelle th:nth-child(1) { width: 22px; }
+.zutattabelle th:nth-child(3) { width: 72px; }
+.zutattabelle th:nth-child(4) { width: 108px; }
+.zutattabelle th:nth-child(5) { width: 22%; }
+.zutattabelle th:nth-child(6) { width: 180px; }
+.zutattabelle th:nth-child(7) { width: 54px; text-align: center; }
+.zutattabelle th:nth-child(8) { width: 38px; }
+.zutattabelle th { text-align: left; font-size: 12.5px; font-weight: 800; color: var(--soft); text-transform: uppercase;
+  letter-spacing: .05em; padding: 0 4px 2px; white-space: nowrap; }
+.zutattabelle td { padding: 0 3px; vertical-align: middle; }
+.zutattabelle .input { padding: 8px 10px; font-size: 15px; border-radius: 10px; width: 100%; }
+.zutattabelle select.input { padding-right: 26px; }
+.zutattabelle .tname { position: relative; }
+.zutattabelle .tname .zname { font-weight: 700; padding-right: 48px; }
+.zutattabelle .tname .badge.neu { position: absolute; right: 10px; top: 9px; font-size: 11px; padding: 1px 7px; pointer-events: none; }
+.zutattabelle .tname .original { display: block; padding: 2px 6px 0; font-size: 12.5px; }
+.zutattabelle .menge { text-align: right; }
+.zutattabelle .notiz { border-style: dashed; background: transparent; }
+.zutattabelle .abteilung { font-size: 14px !important; }
+.zutattabelle .abteilung.geaendert { border-color: var(--saf); background: var(--sbg); }
+.zutattabelle .vorrat { width: 18px; height: 18px; accent-color: var(--herb); }
+.zutattabelle .griff { cursor: grab; color: var(--soft); width: 20px; text-align: center; user-select: none; font-size: 16px; }
+.zutattabelle tr.zieht td { opacity: .45; }
+.zutattabelle tr.pruefen td { background: var(--sbg); }
+.zutattabelle tr.pruefen td:first-child { border-radius: 10px 0 0 10px; }
+.zutattabelle tr.pruefen td:last-child { border-radius: 0 10px 10px 0; }
+.zutattabelle tbody tr:focus-within td.griff { color: var(--tom); }
+
+@media (max-width: 999px) {
+  .werkstatt { grid-template-columns: 1fr; }
+  .ws-liste { position: static; height: auto; max-height: 45dvh; border-right: 0; border-bottom: 1px solid var(--line); }
+  .ws-editor { padding: 16px 14px 0; }
+  .we-raster { grid-template-columns: 1fr; }
+  .ws-schmal { display: block; padding: 10px; }
+}
