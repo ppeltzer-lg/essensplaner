@@ -74,6 +74,7 @@ export default function Rezepte() {
         <div className="listenknoepfe">
           <Link to="/rezepte/neu" className="btn">＋ Neues Rezept</Link>
           <Link to="/rezepte/import" className="btn ghost">📥 Aus Link oder Foto</Link>
+          <Link to="/werkstatt" className="btn ghost nur-breit">🖥️ Werkstatt</Link>
         </div>
       )}
 

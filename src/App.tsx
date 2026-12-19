@@ -18,6 +18,7 @@ import Plan from './pages/Plan'
 import Kalender from './pages/Kalender'
 import Einkauf from './pages/Einkauf'
 import SalatMischung from './pages/SalatMischung'
+import Werkstatt from './pages/Werkstatt'
 
 function NochNichtEingerichtet() {
   return (
@@ -65,6 +66,7 @@ function Inhalt() {
         <Route path="/mehr/katalog" element={<Katalog />} />
         <Route path="/einkauf" element={<Einkauf />} />
         <Route path="/mehr/salat" element={<SalatMischung />} />
+        <Route path="/werkstatt" element={<Werkstatt />} />
         <Route path="/mehr" element={<Einstellungen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

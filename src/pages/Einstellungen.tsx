@@ -64,6 +64,12 @@ export default function Einstellungen() {
         <span className="badge">›</span>
       </Link>
 
+      <Link to="/werkstatt" className="tile herb">
+        <span className="ico" aria-hidden>🖥️</span>
+        <span><b>Rezept-Werkstatt</b><small>Am PC: Zutaten, Schritte und Fotos in einem Rutsch pflegen</small></span>
+        <span className="badge">›</span>
+      </Link>
+
       <Link to="/mehr/salat" className="tile herb">
         <span className="ico" aria-hidden>🥬</span>
         <span><b>Beilagensalat</b><small>Eure Salat-Mischung für die Einkaufsliste</small></span>
