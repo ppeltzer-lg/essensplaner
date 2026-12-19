@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 
 const eintraege = [
   { to: '/', ico: '🏠', text: 'Start' },
@@ -9,6 +9,8 @@ const eintraege = [
 ]
 
 export default function Navigation() {
+  // Die Werkstatt am PC braucht die ganze Breite und hat einen eigenen Rückweg
+  if (useLocation().pathname.startsWith('/werkstatt')) return null
   return (
     <nav className="nav" aria-label="Hauptnavigation">
       <ul>
