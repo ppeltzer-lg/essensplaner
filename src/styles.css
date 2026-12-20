@@ -829,6 +829,9 @@ h2 .stift { width: 30px; height: 30px; font-size: 13px; }
 .ws-kopf .quelle { text-align: left; font-size: 14px; }
 .ws-kopf h1 { font-size: 24px; }
 .ws-liste .chips { flex-wrap: wrap; }
+.ws-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.ws-knoepfe .btn { flex: 1 1 auto; }
+.ws-kopie textarea { width: 100%; font: 12px/1.4 ui-monospace, monospace; resize: vertical; }
 .ws-liste .chip small { opacity: .7; margin-left: 2px; }
 .ws-rezepte { list-style: none; margin: 0 -8px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .ws-rezepte button {

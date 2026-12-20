@@ -299,3 +299,47 @@ export function mengeText(m: number | null): string {
 export function normal(s: string) {
   return s.toLocaleLowerCase('de-DE').normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
+
+// ---------- Rezeptliste als Text (zum Einfügen in einen Chat mit Claude) ----------
+
+/** Quelle knapp: Links ohne https://www. und Abfrage-Teil, sonst Text gekürzt */
+function kurzeQuelle(q: string | null): string {
+  const t = (q ?? '').trim()
+  if (!t) return ''
+  try {
+    const u = new URL(t)
+    return (u.hostname.replace(/^www\./, '') + u.pathname).replace(/\/$/, '')
+  } catch {
+    return t.length > 60 ? t.slice(0, 57) + '…' : t
+  }
+}
+
+/** Ganze Sammlung als kompakter Text: pro Mahlzeit-Art eine Liste mit Name | Kategorien | Quelle */
+export async function rezeptlisteAlsText(): Promise<{ text: string; anzahl: number }> {
+  const [{ data, error }, kategorien] = await Promise.all([
+    supabase.from('rezepte').select('name, mahlzeit, quelle, entwurf, rezept_kategorien(kategorie_id)').order('name'),
+    ladeKategorien(),
+  ])
+  if (error) throw error
+  const rezepte = data as unknown as { name: string; mahlzeit: Mahlzeit; quelle: string | null; entwurf: boolean; rezept_kategorien: { kategorie_id: string }[] }[]
+  const gruppenFolge = GRUPPEN.map((g) => g.id)
+  const kat = new Map(kategorien.map((k) => [k.id, k]))
+  const heute = new Date().toLocaleDateString('de-DE')
+  const zeilen = [
+    `Unsere Rezeptsammlung im Küchenwichtel (${rezepte.length} Rezepte, Stand ${heute}).`,
+    'Bitte keine dieser Gerichte erneut vorschlagen – auch keine sehr ähnlichen Varianten.',
+    'Format: Name | feste Kategorien | Quelle   (📝 = Entwurf, noch nicht geprüft)',
+  ]
+  for (const m of MAHLZEITEN) {
+    const teil = rezepte.filter((r) => r.mahlzeit === m.id)
+    if (!teil.length) continue
+    zeilen.push('', `## ${m.mehrzahl} (${teil.length})`)
+    for (const r of teil) {
+      const k = r.rezept_kategorien.map((x) => kat.get(x.kategorie_id)).filter((x): x is Kategorie => !!x)
+        .sort((a, b) => gruppenFolge.indexOf(a.gruppe) - gruppenFolge.indexOf(b.gruppe) || a.reihenfolge - b.reihenfolge)
+        .map((x) => x.name).join(', ')
+      zeilen.push(['- ' + (r.entwurf ? '📝 ' : '') + r.name, k || '–', kurzeQuelle(r.quelle) || '–'].join(' | '))
+    }
+  }
+  return { text: zeilen.join('\n'), anzahl: rezepte.length }
+}
