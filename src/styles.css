@@ -1072,7 +1072,8 @@ a.wahlzeile:active { border-color: var(--tom); }
 .hero.kuechenkopf > .kopf-text { padding-right: calc(var(--fb) + 22px); position: relative; z-index: 3; }
 .hero.kuechenkopf h1 { font-size: 27px; }
 .hero.kuechenkopf .kicker { color: #fff; opacity: .85; font-size: 12.5px; }
-.kuechenkopf .fenster { position: absolute; right: 14px; top: 14px; bottom: 26px; width: var(--fb); z-index: 1; }
+/* Feste Fensterhöhe, unten auf dem Sims: bei langem Text wächst nur das Rot, nicht das Fenster */
+.kuechenkopf .fenster { position: absolute; right: 14px; bottom: 26px; width: var(--fb); height: 160px; z-index: 1; }
 .kuechenkopf .scheibe { position: absolute; inset: 0; border-radius: 16px 16px 6px 6px; overflow: hidden; }
 .kuechenkopf .rahmen {
   position: absolute; inset: 0; border-radius: 16px 16px 6px 6px; border: 7px solid #f3e6d6;
