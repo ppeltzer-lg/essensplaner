@@ -8,8 +8,60 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Küchenwichtel</title>
+    <link rel="preload" href="/fonts/caveat-700.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* Ladeseite: steht im HTML, damit sie sofort da ist, noch bevor die App geladen ist */
+      @font-face { font-family: 'Caveat Lade'; src: url('/fonts/caveat-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+      #lade { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        text-align: center; background: #fffaf1; background-image: repeating-linear-gradient(transparent 0 31px, #dfe8f2 31px 32px);
+        color: #9b7b67; transition: opacity .35s ease; }
+      #lade::before { content: ''; position: absolute; left: 38px; top: 0; bottom: 0; width: 2px; background: #f3b7a9; }
+      #lade.weg { opacity: 0; pointer-events: none; }
+      #lade .kritzel { position: absolute; inset: -20px; opacity: .55; }
+      #lade .kritzel svg { position: absolute; width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 2.2;
+        stroke-linecap: round; stroke-linejoin: round; animation: lade-schweben 9s ease-in-out infinite; }
+      #lade .mitte { position: relative; display: flex; flex-direction: column; align-items: center; }
+      #lade .mitte > svg { width: 150px; height: auto; animation: lade-gucken 4s ease-in-out infinite; }
+      #lade h1 { margin: 10px 0 0; font: 700 64px/1 'Caveat Lade', 'Segoe Print', cursive; color: #2a1d18; position: relative; }
+      #lade h1::after { content: ''; position: absolute; left: 6%; right: 4%; bottom: -6px; height: 10px; border-bottom: 4px solid #d23f27;
+        border-radius: 0 0 50% 50%; transform: rotate(-1.5deg); }
+      #lade .saetze { position: relative; width: 300px; height: 30px; margin-top: 18px; font: 700 24px 'Caveat Lade', 'Segoe Print', cursive; color: #6b5a52; }
+      #lade .saetze span { position: absolute; inset: 0; opacity: 0; animation: lade-satz 10.8s infinite; }
+      #lade .punkte { display: flex; gap: 7px; margin-top: 18px; color: #d23f27; }
+      #lade .punkte i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .3; animation: lade-punkt 1.2s ease-in-out infinite; }
+      #lade .punkte i:nth-child(2) { animation-delay: .2s; } #lade .punkte i:nth-child(3) { animation-delay: .4s; }
+      @keyframes lade-schweben { 50% { translate: 0 -9px; } }
+      @keyframes lade-gucken { 0%, 70%, 100% { translate: 0 0; } 78% { translate: 0 6px; } 86% { translate: 0 -3px; } }
+      @keyframes lade-satz { 0% { opacity: 0; transform: translateY(6px); } 3%, 14% { opacity: 1; transform: none; } 17%, 100% { opacity: 0; transform: translateY(-6px); } }
+      @keyframes lade-punkt { 50% { opacity: 1; transform: translateY(-4px); } }
+      :root[data-theme='dark'] #lade { background: #201916; background-image: repeating-linear-gradient(transparent 0 31px, #2e2a2e 31px 32px); color: #a98f80; }
+      :root[data-theme='dark'] #lade::before { background: #5a2a22; }
+      :root[data-theme='dark'] #lade h1 { color: #f6ece6; }
+      :root[data-theme='dark'] #lade .saetze { color: #c9b8ae; }
+      @media (prefers-reduced-motion: reduce) {
+        #lade *, #lade *::before { animation: none !important; }
+        #lade .saetze span:first-child { opacity: 1; }
+      }
+    </style>
+    <script>
+      // Hell/Dunkel schon vor dem Start setzen, damit die Ladeseite nicht aufblitzt
+      try {
+        var d = localStorage.getItem('essensplaner-design')
+        var dunkel = d === 'dunkel' || (d !== 'hell' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dunkel ? 'dark' : 'light'
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <div id="lade" role="status" aria-label="Küchenwichtel lädt">
+      <div class="kritzel" aria-hidden="true"><svg viewBox="0 0 48 48" style="left:8%;top:7%;rotate:-12deg;animation-delay:-0.0s"><path d="M12 5h18l6 6v30H12z"/><path d="M30 5v6h6"/><path d="M17 18l2 2 4-4M26 18h6M17 26l2 2 4-4M26 26h6M17 34h4M26 34h6"/></svg><svg viewBox="0 0 48 48" style="left:66%;top:5%;rotate:8deg;animation-delay:-1.3s"><rect x="7" y="10" width="34" height="30" rx="4"/><path d="M7 18h34M15 6v8M33 6v8"/><path d="M14 25h4M22 25h4M30 25h4M14 32h4M22 32h4"/></svg><svg viewBox="0 0 48 48" style="left:38%;top:13%;rotate:-6deg;animation-delay:-2.6s"><circle cx="21" cy="21" r="12"/><path d="M30 30l11 11"/><path d="M16 21h10M21 16v10"/></svg><svg viewBox="0 0 48 48" style="left:84%;top:22%;rotate:10deg;animation-delay:-3.9s"><path d="M9 22h30l-3 15a4 4 0 0 1-4 3H16a4 4 0 0 1-4-3z"/><path d="M6 22h36M5 26h4M39 26h4"/><path d="M18 15c-2-3 2-4 0-7M26 15c-2-3 2-4 0-7M34 15c-2-3 2-4 0-7"/></svg><svg viewBox="0 0 48 48" style="left:4%;top:28%;rotate:14deg;animation-delay:-5.2s"><path d="M24 44V26"/><path d="M24 26c-9-4-9-20 0-22 9 2 9 18 0 22z"/><path d="M24 26c-4-5-4-17 0-22M24 26c4-5 4-17 0-22"/></svg><svg viewBox="0 0 48 48" style="left:70%;top:38%;rotate:-14deg;animation-delay:-6.5s"><path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></svg><svg viewBox="0 0 48 48" style="left:10%;top:52%;rotate:6deg;animation-delay:-7.8s"><path d="M6 20h36l-4 20H10z"/><path d="M14 20l6-12M34 20l-6-12"/><path d="M16 26v8M24 26v8M32 26v8"/></svg><svg viewBox="0 0 48 48" style="left:80%;top:56%;rotate:-8deg;animation-delay:-0.1s"><path d="M24 12c-5-4-12-4-17-2v28c5-2 12-2 17 2 5-4 12-4 17-2V10c-5-2-12-2-17 2z"/><path d="M24 12v28M11 17h8M11 23h8M29 17h8M29 23h6"/></svg><svg viewBox="0 0 48 48" style="left:30%;top:78%;rotate:18deg;animation-delay:-1.4s"><path d="M14 36l18-18c3 3 3 7 0 10L18 40c-3 1-5-1-4-4z"/><path d="M32 18c0-5 2-8 6-9M32 18c4-1 7 0 9 3M32 18c-1-4 0-8 3-10"/><path d="M20 30l3 3M25 25l3 3"/></svg><svg viewBox="0 0 48 48" style="left:60%;top:84%;rotate:-10deg;animation-delay:-2.7s"><circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 5"/></svg><svg viewBox="0 0 48 48" style="left:6%;top:86%;rotate:10deg;animation-delay:-4.0s"><path d="M24 40S8 30 8 18a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 12-16 22-16 22z"/></svg><svg viewBox="0 0 48 48" style="left:86%;top:80%;rotate:14deg;animation-delay:-5.3s"><path d="M12 5h18l6 6v30H12z"/><path d="M30 5v6h6"/><path d="M17 18l2 2 4-4M26 18h6M17 26l2 2 4-4M26 26h6M17 34h4M26 34h6"/></svg><svg viewBox="0 0 48 48" style="left:44%;top:92%;rotate:-6deg;animation-delay:-6.6s"><rect x="7" y="10" width="34" height="30" rx="4"/><path d="M7 18h34M15 6v8M33 6v8"/><path d="M14 25h4M22 25h4M30 25h4M14 32h4M22 32h4"/></svg><svg viewBox="0 0 48 48" style="left:22%;top:64%;rotate:-4deg;animation-delay:-7.9s"><path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></svg><svg viewBox="0 0 48 48" style="left:52%;top:4%;rotate:-20deg;animation-delay:-0.2s"><path d="M14 36l18-18c3 3 3 7 0 10L18 40c-3 1-5-1-4-4z"/><path d="M32 18c0-5 2-8 6-9M32 18c4-1 7 0 9 3M32 18c-1-4 0-8 3-10"/><path d="M20 30l3 3M25 25l3 3"/></svg></div>
+      <div class="mitte">
+        <svg viewBox="40 40 440 470" aria-hidden="true"><path d="M140 140 c-18 -22 18 -34 0 -60" stroke="#efdcd2" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M372 150 c-18 -22 18 -34 0 -60" stroke="#efdcd2" stroke-width="12" fill="none" stroke-linecap="round"/><g transform="translate(372 250) rotate(26)"><rect x="-7" y="-10" width="14" height="150" rx="7" fill="#c98a4b"/><ellipse cx="0" cy="-42" rx="26" ry="38" fill="#c98a4b"/><ellipse cx="0" cy="-44" rx="17" ry="27" fill="#a96d33" opacity=".35"/></g><ellipse cx="256" cy="300" rx="92" ry="70" fill="#f8d3bb"/><circle cx="198" cy="316" r="14" fill="#f2a08c" opacity=".55"/><circle cx="314" cy="316" r="14" fill="#f2a08c" opacity=".55"/><path d="M180 250 C138 240 132 170 180 152 C184 100 246 86 266 120 C292 84 362 100 352 156 C392 176 380 240 334 250 Z" fill="#fff" stroke="#d9b8a8" stroke-width="8"/><path d="M168 230 L344 230 L340 274 C300 262 212 262 172 274 Z" fill="#fff" stroke="#d9b8a8" stroke-width="8" stroke-linejoin="round"/><path d="M214 236 v28 M256 236 v26 M298 236 v28" stroke="#d9b8a8" stroke-width="5"/><circle cx="218" cy="298" r="10" fill="#2a1d18"/><circle cx="221" cy="294" r="3" fill="#fff"/><circle cx="294" cy="298" r="10" fill="#2a1d18"/><circle cx="297" cy="294" r="3" fill="#fff"/><path d="M100 340 L412 340 L396 448 C392 474 372 490 346 490 L166 490 C140 490 120 474 116 448 Z" fill="#d23f27"/><path d="M300 340 L412 340 L396 448 C392 474 372 490 346 490 L300 490 Z" fill="#a92f1b" opacity=".35"/><rect x="80" y="326" width="352" height="34" rx="17" fill="#a92f1b"/><rect x="56" y="378" width="44" height="22" rx="11" fill="#a92f1b"/><rect x="412" y="378" width="44" height="22" rx="11" fill="#a92f1b"/><ellipse cx="256" cy="322" rx="28" ry="24" fill="#ec937a"/><ellipse cx="247" cy="313" rx="8" ry="6" fill="#fff" opacity=".5"/><circle cx="160" cy="420" r="16" fill="#fff" opacity=".2"/><circle cx="196" cy="450" r="9" fill="#fff" opacity=".2"/></svg>
+        <h1>Küchenwichtel</h1>
+        <div class="saetze" aria-hidden="true"><span style="animation-delay:0.0s">Plane eure nächsten 5 Tage …</span><span style="animation-delay:1.8s">Schreibe den Einkaufszettel …</span><span style="animation-delay:3.6s">Rechne Portionen um …</span><span style="animation-delay:5.4s">Merke mir, was euch geschmeckt hat …</span><span style="animation-delay:7.2s">Denke an eure Schichten …</span><span style="animation-delay:9.0s">Suche neue Rezepte …</span></div>
+        <div class="punkte" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
