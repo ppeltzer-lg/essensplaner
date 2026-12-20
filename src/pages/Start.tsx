@@ -35,7 +35,7 @@ export default function Start() {
           ? <p>Morgen gibt’s {m.eintrag?.reste_von ? <>Reste vom {was(m)}, nur aufwärmen</> : was(m)}.</p>
           : h?.rezept
             ? <p>Heute gibt’s {was(h)}{h.eintrag?.reste_von ? ' (Reste, nur aufwärmen)' : ''}.</p>
-            : <p>Was essen wir als Nächstes? Im Wochenplan warten jeden Tag drei passende Vorschläge.</p>}
+            : <p>Lass uns schnell das Essen planen!</p>}
       </KopfBereich>
 
       {haushalt && mitglieder.length === 1 && (
