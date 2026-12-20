@@ -1170,3 +1170,53 @@ a.wahlzeile:active { border-color: var(--tom); }
 .teilen-vorschau { display: grid; place-items: center; min-height: 200px; }
 .teilen-vorschau img { width: 100%; max-width: 340px; border-radius: 16px; box-shadow: var(--shadow); }
 .textlink { border: 0; background: none; color: var(--soft); font-weight: 700; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 6px; }
+
+/* ---------- Unser blauer 206+ (Einkaufssymbol) ---------- */
+.nur-dunkel { display: none; }
+:root[data-theme='dark'] .nur-dunkel { display: block; }
+:root[data-theme='dark'] .nur-hell { display: none; }
+.autosymbol { display: inline-block; vertical-align: middle; line-height: 0; }
+.autosymbol svg { display: block; height: 100%; width: auto; }
+.auto-strasse { fill: #c9b8ae; }
+:root[data-theme='dark'] .auto-strasse { fill: #6b5a52; }
+/* In der Leiste: so hoch wie die Emojis daneben, Unterkante auf deren Grundlinie */
+.nav a span .autosymbol { height: 22px; margin-top: 1px; }
+.nav a span:has(.autosymbol) { height: 1.2em; }
+.tile .ico .autosymbol { height: 27px; }
+.autosymbol.klein { height: 20px; }
+.autosymbol.inline { height: 1.15em; vertical-align: -0.2em; margin-right: 2px; }
+
+.strassenfortschritt { display: flex; flex-direction: column; gap: 8px; margin-top: -4px; }
+.landstrasse {
+  position: relative; height: 140px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.ls-bg, .ls-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ls-markt { position: absolute; left: 4px; bottom: 28px; }
+.ls-haus { position: absolute; right: 4px; bottom: 28px; }
+.ls-markt svg, .ls-haus svg { display: block; }
+/* Start vor dem Markt, Ziel kurz vor dem Haus (der Wichtel soll sichtbar bleiben) */
+.ls-auto {
+  position: absolute; bottom: 6px; width: 132px; left: calc(2px + var(--p) * (100% - 188px));
+  transition: left 1.3s cubic-bezier(.45,.05,.3,1);
+}
+.ls-auto svg, .autozuhause svg { display: block; width: 100%; height: auto; overflow: visible; }
+.auto-felge { transform-box: fill-box; transform-origin: center; }
+.auto-auge { transform-box: fill-box; transform-origin: center; animation: auto-zwinkern 6s infinite; }
+@keyframes auto-zwinkern { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.landstrasse.faehrt .auto-felge { animation: auto-dreh .45s linear infinite; }
+.landstrasse.faehrt .ls-auto svg { animation: auto-wippen .32s ease-in-out infinite; }
+.auto-schild { transform-box: fill-box; transform-origin: 50% 100%; }
+.landstrasse.faehrt .auto-schild { animation: auto-schild .6s ease-in-out infinite; }
+.landstrasse.angekommen .ls-auto svg { animation: auto-huepf .6s ease 2; }
+@keyframes auto-dreh { to { transform: rotate(360deg); } }
+@keyframes auto-wippen { 50% { transform: translateY(-1.5px) rotate(-.6deg); } }
+@keyframes auto-schild { 50% { transform: rotate(-6deg); } }
+@keyframes auto-huepf { 40% { transform: translateY(-8px) rotate(-3deg); } }
+.autozuhause { display: flex; align-items: flex-end; justify-content: center; gap: 0; margin: 0 auto -4px; }
+.autozuhause .az-auto { width: 150px; margin-right: -14px; position: relative; z-index: 1; }
+.autozuhause > div:not(.az-auto) svg { width: 104px; }
+@media (prefers-reduced-motion: reduce) {
+  .ls-auto { transition: none; }
+  .landstrasse *, .ls-auto svg, .auto-auge { animation: none !important; }
+}

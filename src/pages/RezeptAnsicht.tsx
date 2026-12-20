@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import RezeptBewertung from '../components/RezeptBewertung'
+import { AutoSymbol } from '../components/EinkaufsAuto'
 import { useFrisch } from '../lib/frisch'
 import {
   AUFWAND, GRUPPEN, MAHLZEITEN, UMFANG, ladeRezept, loescheRezept, markerArt, mengeText, neueZutatIds, setzeEntwurf, zeitText, zutatMarker,
@@ -192,7 +193,7 @@ export default function RezeptAnsicht() {
         )}
         {ausEinkauf && planPersonen > 0 && (
           <p className="ausliste">
-            🛒 {portionen === planPersonen
+            <AutoSymbol className="inline" /> {portionen === planPersonen
               ? <>Umgerechnet auf <b>{planPersonen} {planPersonen === 1 ? 'Portion' : 'Portionen'}</b> wie im Plan.</>
               : <>Im Plan sind <b>{planPersonen} {planPersonen === 1 ? 'Portion' : 'Portionen'}</b> eingetragen.</>}
           </p>
