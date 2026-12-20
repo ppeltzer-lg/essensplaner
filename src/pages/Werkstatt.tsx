@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import RezeptFormular from './RezeptFormular'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
-import { ladeRezepte, normal, type RezeptKurz } from '../lib/rezepte'
+import { ladeRezepte, normal, rezeptlisteAlsText, type RezeptKurz } from '../lib/rezepte'
 import { fehlertext } from '../lib/supabase'
 
 type Ansicht = 'alle' | 'entwurf' | 'ohnefoto'
@@ -18,6 +18,7 @@ export default function Werkstatt() {
   const [geaendert, setGeaendert] = useState(false)
   const [version, setVersion] = useState(0)
   const [gespeichert, setGespeichert] = useState('')
+  const [kopie, setKopie] = useState<{ status: 'laeuft' | 'ok' | 'manuell'; text?: string; anzahl?: number } | null>(null)
 
   const laden = useCallback(() => ladeRezepte().then(setRezepte).catch((e) => setFehler(fehlertext(e))), [])
   useEffect(() => { void laden() }, [laden])
@@ -68,6 +69,23 @@ export default function Werkstatt() {
     void laden()
   }
 
+  /** Ganze Sammlung als Text in die Zwischenablage – zum Einfügen in einen Chat mit Claude */
+  async function listeKopieren() {
+    setKopie({ status: 'laeuft' })
+    try {
+      const { text, anzahl } = await rezeptlisteAlsText()
+      try {
+        await navigator.clipboard.writeText(text)
+        setKopie({ status: 'ok', anzahl })
+        window.setTimeout(() => setKopie((k) => (k?.status === 'ok' ? null : k)), 6000)
+      } catch {
+        setKopie({ status: 'manuell', text, anzahl }) // Zwischenablage gesperrt → Text zum Selbst-Kopieren zeigen
+      }
+    } catch (e) {
+      setKopie(null); setFehler(fehlertext(e))
+    }
+  }
+
   const anzahl = (a: Ansicht) => rezepte?.filter((r) => a === 'alle' || (a === 'entwurf' ? r.entwurf : !r.foto_url)).length ?? 0
 
   return (
@@ -89,7 +107,21 @@ export default function Werkstatt() {
             </button>
           ))}
         </div>
-        <button type="button" className="btn ghost klein" onClick={() => waehle('neu')}>＋ Neues Rezept</button>
+        <div className="ws-knoepfe">
+          <button type="button" className="btn ghost klein" onClick={() => waehle('neu')}>＋ Neues Rezept</button>
+          <button type="button" className="btn ghost klein" onClick={() => void listeKopieren()} disabled={kopie?.status === 'laeuft'}
+            title="Alle Rezepte als kurzen Text kopieren, z. B. für eine Rezeptsuche mit Claude">
+            {kopie?.status === 'laeuft' ? 'Kopiere …' : '📋 Rezeptliste kopieren'}
+          </button>
+        </div>
+        {kopie?.status === 'ok' && <div className="ws-meldung klein" role="status">✓ {kopie.anzahl} Rezepte kopiert – einfach im Chat mit Claude einfügen.</div>}
+        {kopie?.status === 'manuell' && (
+          <div className="ws-kopie stack">
+            <p className="klein">Kopieren ging nicht automatisch. Bitte den Text markieren (Strg+A) und mit Strg+C kopieren:</p>
+            <textarea readOnly value={kopie.text} rows={8} onFocus={(e) => e.currentTarget.select()} autoFocus />
+            <button type="button" className="btn ghost klein" onClick={() => setKopie(null)}>Schließen</button>
+          </div>
+        )}
         {fehler && <div className="error">{fehler}</div>}
         {!rezepte && !fehler && <div className="spinner klein" aria-label="Lädt" />}
         <ul className="ws-rezepte">
