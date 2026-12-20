@@ -26,6 +26,18 @@ function Haken() {
   )
 }
 
+// Haus als Linienzeichnung, damit es grün werden kann (ein Emoji lässt sich nicht einfärben)
+function Haus({ voll = false, groesse = 20 }: { voll?: boolean; groesse?: number }) {
+  return (
+    <svg className="haus" width={groesse} height={groesse} viewBox="0 0 24 24" fill={voll ? 'currentColor' : 'none'}
+      stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 11 12 4l8.5 7" fill="none" />
+      <path d="M5.5 9.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5L12 4.3z" />
+      <path d="M10 20v-5h4v5" fill="none" stroke={voll ? 'var(--hbg)' : 'currentColor'} />
+    </svg>
+  )
+}
+
 const VERBINDUNG: Record<Verbindung, { text: string; klasse: string }> = {
   live: { text: 'Live', klasse: 'live' },
   online: { text: 'Online', klasse: 'online' },
@@ -70,13 +82,14 @@ export default function Einkauf() {
   const gesamt = liste.zeilen.length
   const fertig = gesamt - offen.length
 
-  // Nach Abteilung gruppieren, eigene Zusätze ohne Abteilung ganz unten
+  // Nach Abteilung gruppieren, eigene Zusätze ohne Abteilung ganz unten.
+  // Abgehakte Einträge bleiben durchgestrichen an ihrem Platz, damit nachvollziehbar bleibt, was schon erledigt ist.
   const abteilungen = [...daten.abteilungen.map((a) => ({ id: a.id as string | null, name: a.name, ico: ABTEILUNG_ICO[a.name] ?? '🛍️' })),
     { id: null, name: 'Eigene Zusätze', ico: '✍️' }]
   const bekannt = new Set(daten.abteilungen.map((a) => a.id))
   const gruppen = abteilungen.map((a) => ({
     ...a,
-    zeilen: offen.filter((z) => (a.id === null ? !z.abteilung_id || !bekannt.has(z.abteilung_id) : z.abteilung_id === a.id))
+    zeilen: liste.zeilen.filter((z) => (a.id === null ? !z.abteilung_id || !bekannt.has(z.abteilung_id) : z.abteilung_id === a.id))
       .sort((x, y) => name(x).localeCompare(name(y), 'de')),
   })).filter((g) => g.zeilen.length)
 
@@ -177,9 +190,9 @@ export default function Einkauf() {
 
       {gruppen.map((g) => (
         <section key={g.id ?? 'eigen'} className="card abteilung">
-          <h2><span aria-hidden>{g.ico}</span>{g.name}<small>{g.zeilen.length}</small></h2>
+          <h2><span aria-hidden>{g.ico}</span>{g.name}<small>{offenIn(g.zeilen) === 0 ? '✓' : offenIn(g.zeilen)}</small></h2>
           <ul>
-            {g.zeilen.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} merke={merkeStelle} />)}
+            {g.zeilen.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} merke={merkeStelle} mitRezept />)}
           </ul>
         </section>
       ))}
@@ -233,7 +246,7 @@ export default function Einkauf() {
       {da.length > 0 && (
         <section className="erledigt">
           <button type="button" className="erl-kopf" aria-expanded={zeigeDa} onClick={() => setZeigeDa(!zeigeDa)}>
-            <span aria-hidden>🏠</span> Haben wir schon <small>{da.length}</small><span className={`vc-pfeil${zeigeDa ? ' auf' : ''}`} aria-hidden>›</span>
+            <span className="erl-haus" aria-hidden><Haus voll groesse={18} /></span> Haben wir schon <small>{da.length}</small><span className={`vc-pfeil${zeigeDa ? ' auf' : ''}`} aria-hidden>›</span>
           </button>
           {zeigeDa && <ul className="card">{da.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} merke={merkeStelle} />)}</ul>}
         </section>
@@ -243,15 +256,18 @@ export default function Einkauf() {
         <button type="button" className="btn ghost block" onClick={aufraeumen}>🧹 Erledigte eigene Einträge entfernen</button>
       )}
 
-      {gesamt > 0 && <p className="muted klein center tipp">Tippen = im Wagen · nach links wischen oder 🏠 = haben wir schon</p>}
+      {gesamt > 0 && <p className="muted klein center tipp">Tippen = im Wagen · nochmal tippen = zurück · nach links wischen oder Haus = haben wir schon</p>}
     </main>
   )
 }
 
 const name = (z: Z) => (z.art === 'plan' ? z.zutat.name : z.name)
+const offenIn = (zeilen: Z[]) => zeilen.filter((z) => z.status === 'offen').length
 
-function ListenZeile({ z, setze, entfernen, merke }: {
+function ListenZeile({ z, setze, entfernen, merke, mitRezept = false }: {
   z: Z; setze: (z: Z, s: Status | null) => void; entfernen: (p: Posten) => void; merke: () => void
+  /** Nur in der offenen Liste führen die Gerichtnamen zum Rezept, in „Im Wagen“ stört das eher. */
+  mitRezept?: boolean
 }) {
   const [dx, setDx] = useState(0)
   const start = useRef<{ x: number; y: number } | null>(null)
@@ -279,14 +295,14 @@ function ListenZeile({ z, setze, entfernen, merke }: {
         <div className="ez-haupt">
           <button type="button" className="ez-tipp" aria-pressed={erledigt} aria-label={name(z)}
             onClick={() => setze(z, erledigt ? null : 'gekauft')} />
-          <span className="ez-kreis">{z.status === 'gekauft' ? <Haken /> : z.status === 'vorhanden' ? '🏠' : null}</span>
+          <span className="ez-kreis">{z.status === 'gekauft' ? <Haken /> : z.status === 'vorhanden' ? <Haus voll groesse={15} /> : null}</span>
           <span className="ez-text">
             <b>{name(z)}</b>
             {z.art === 'plan'
-              ? <small className={z.herkunft.some((h) => h.rezept_id) ? 'mit-rezept' : undefined}>{z.herkunft.map((h, i) => (
+              ? <small className={mitRezept && z.herkunft.some((h) => h.rezept_id) ? 'mit-rezept' : undefined}>{z.herkunft.map((h, i) => (
                 <Fragment key={h.text}>
                   {i > 0 && ' · '}
-                  <span>{h.rezept_id
+                  <span>{mitRezept && h.rezept_id
                     ? <Link className="ez-rezept" onClick={merke}
                       to={`/rezepte/${h.rezept_id}?personen=${h.personen}&zutat=${z.zutat.id}&von=einkauf`}
                       aria-label={`Rezept ${h.text} öffnen`}>{h.text}</Link>
@@ -297,8 +313,10 @@ function ListenZeile({ z, setze, entfernen, merke }: {
           </span>
           {z.art === 'plan' && z.anzeige && <span className="ez-menge">{z.teilweise ? 'noch ' : ''}{z.anzeige}</span>}
         </div>
-        {!erledigt && z.art === 'plan' && (
-          <button type="button" className="ez-da" onClick={() => setze(z, 'vorhanden')} aria-label={`${name(z)}: haben wir schon`}>🏠</button>
+        {z.art === 'plan' && z.status !== 'gekauft' && (
+          <button type="button" className={`ez-da${z.status === 'vorhanden' ? ' an' : ''}`} aria-pressed={z.status === 'vorhanden'}
+            onClick={() => setze(z, z.status === 'vorhanden' ? null : 'vorhanden')}
+            aria-label={`${name(z)}: haben wir schon`}><Haus voll={z.status === 'vorhanden'} /></button>
         )}
         {z.art === 'eigen' && !erledigt && (
           <button type="button" className="ez-da" onClick={() => entfernen(z.posten)} aria-label={`${name(z)} entfernen`}>✕</button>
