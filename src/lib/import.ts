@@ -1,4 +1,5 @@
 // Rezept-Import: Link oder Foto → Entwurf für die Prüfansicht im Rezeptformular
+import type { Kosten } from '../../shared/entdecken'
 import type { ImportAnfrage, ImportAntwort, ImportKatalog, KiRezept, RohRezept } from '../../shared/rezept-import'
 import {
   ladeFotoHoch, ladeRezept, normal, setzeEntwurf, speichereRezept, verkleinereFoto,
@@ -6,6 +7,7 @@ import {
 } from './rezepte'
 import type { Stammdaten } from './stammdaten'
 import { supabase } from './supabase'
+import { merkeKosten } from './kosten'
 
 // ---------- Entwurf (geht per Navigation an das Rezeptformular) ----------
 
@@ -40,6 +42,8 @@ export type Entwurf = {
   hinweis: string | null
   /** Was nur geraten ist (Marker wie in rezepte.unsicher, ohne Zutaten) */
   unsicher: string[]
+  /** Was Claude dafür gekostet hat (nur beim Auslesen mit KI) */
+  kosten?: Kosten
 }
 
 // ---------- Server aufrufen ----------
@@ -85,10 +89,10 @@ export function findeLink(...texte: (string | null | undefined)[]): string | nul
   return null
 }
 
-export async function importiereLink(url: string, d: Stammdaten): Promise<Entwurf> {
-  const a = await frage({ art: 'link', url, katalog: katalogFuer(d) })
+export async function importiereLink(url: string, d: Stammdaten, mitKi = false): Promise<Entwurf> {
+  const a = await frage({ art: 'link', url, katalog: katalogFuer(d), ...(mitKi ? { ki: true } : {}) })
   if (a.art === 'strukturiert') return ausRoh(a.roh, a.quelle, d)
-  if (a.art === 'ki') return ausKi(a.rezept, a.quelle ?? url, a.bild_url, 'link-ki', d)
+  if (a.art === 'ki') return { ...ausKi(a.rezept, a.quelle ?? url, a.bild_url, 'link-ki', d), kosten: a.kosten }
   throw new Error('Unerwartete Antwort.')
 }
 
@@ -96,7 +100,7 @@ export async function importiereFotos(dateien: File[], d: Stammdaten): Promise<E
   const bilder = await Promise.all(dateien.slice(0, 4).map(fotoFuerKi))
   const a = await frage({ art: 'foto', bilder, katalog: katalogFuer(d) })
   if (a.art !== 'ki') throw new Error('Unerwartete Antwort.')
-  return ausKi(a.rezept, '', null, 'foto', d)
+  return { ...ausKi(a.rezept, '', null, 'foto', d), kosten: a.kosten }
 }
 
 /** Foto für Claude vorbereiten: lange Kante ≤ 1600 px, JPEG, Base64 */
@@ -483,5 +487,6 @@ export async function speichereEntwurf(e: Entwurf, haushaltId: string, d: Stammd
   for (const z of r?.zutaten ?? []) if (!bekannt.has(z.zutat_id)) unsicher.push(`neu:${z.zutat_id}`)
   if (e.hinweis) unsicher.push(`hinweis:${e.hinweis}`)
   await setzeEntwurf(id, { entwurf: true, unsicher: [...new Set(unsicher)] })
+  if (e.kosten) await merkeKosten(haushaltId, 'import', e.kosten, { rezept: e.name }).catch(() => {})
   return id
 }

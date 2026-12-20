@@ -7,6 +7,7 @@ import {
   AUFWAND, GRUPPEN, MAHLZEITEN, UMFANG, ladeRezept, loescheRezept, markerArt, mengeText, neueZutatIds, setzeEntwurf, zeitText, zutatMarker,
   type Rezept, type RezeptZutat, type Teil,
 } from '../lib/rezepte'
+import { RICHTUNGEN } from '../lib/entdecken'
 import { useStammdaten } from '../lib/stammdaten'
 import { fehlertext } from '../lib/supabase'
 
@@ -53,6 +54,7 @@ export default function RezeptAnsicht() {
   const [loeschen, setLoeschen] = useState(false)
   const [erledigt, setErledigt] = useState<Set<number>>(new Set())
   const [pruefArbeit, setPruefArbeit] = useState(false)
+  const [mehrWie, setMehrWie] = useState(false)
   const frisch = useFrisch()
 
   useEffect(() => {
@@ -224,6 +226,25 @@ export default function RezeptAnsicht() {
             ))}
           </ol>
           <p className="muted klein">Tipp: Schritt antippen, um ihn abzuhaken.</p>
+        </section>
+      )}
+
+      {!r.entwurf && r.mahlzeit === 'hauptgericht' && (
+        <section className={`card stack-s mehrwie ${mehrWie ? 'offen' : ''}`}>
+          <button type="button" className="mehrwie-knopf" aria-expanded={mehrWie} onClick={() => setMehrWie(!mehrWie)}>
+            <span aria-hidden>🔍</span><b>Mehr wie das hier</b><span className="pfeil" aria-hidden>{mehrWie ? '▴' : '▾'}</span>
+          </button>
+          {mehrWie && (
+            <>
+              <p className="klein muted">Was soll gleich bleiben?</p>
+              {RICHTUNGEN.map((x) => (
+                <Link key={x.id} to={`/rezepte/entdecken?aehnlich=${r.id}&richtung=${x.id}`} className="wahlzeile">
+                  <span className="ico" aria-hidden>{x.ico}</span>
+                  <span><b>{x.titel}</b><small>{x.text}</small></span>
+                </Link>
+              ))}
+            </>
+          )}
         </section>
       )}
 

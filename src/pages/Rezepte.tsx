@@ -78,6 +78,14 @@ export default function Rezepte() {
         </div>
       )}
 
+      {rezepte && (
+        <Link to="/rezepte/entdecken" className="entdeckband">
+          <span className="ico" aria-hidden>✨</span>
+          <span><b>Neue Rezepte entdecken</b><small>Der Wichtel sucht im Netz, was zu euch passt</small></span>
+          <span aria-hidden>›</span>
+        </Link>
+      )}
+
       <div className="suche">
         <span aria-hidden>🔎</span>
         <input type="search" placeholder="Gericht, Zutat oder Schlagwort …" value={filter.suche}

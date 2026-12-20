@@ -19,6 +19,8 @@ import Kalender from './pages/Kalender'
 import Einkauf from './pages/Einkauf'
 import SalatMischung from './pages/SalatMischung'
 import Werkstatt from './pages/Werkstatt'
+import Entdecken from './pages/Entdecken'
+import EntdeckenEinstellungen from './pages/EntdeckenEinstellungen'
 
 function NochNichtEingerichtet() {
   return (
@@ -61,9 +63,11 @@ function Inhalt() {
         <Route path="/rezepte" element={<Rezepte />} />
         <Route path="/rezepte/neu" element={<RezeptFormular />} />
         <Route path="/rezepte/import" element={<RezeptImport />} />
+        <Route path="/rezepte/entdecken" element={<Entdecken />} />
         <Route path="/rezepte/:id" element={<RezeptAnsicht />} />
         <Route path="/rezepte/:id/bearbeiten" element={<RezeptFormular key="bearbeiten" />} />
         <Route path="/mehr/katalog" element={<Katalog />} />
+        <Route path="/mehr/entdecken" element={<EntdeckenEinstellungen />} />
         <Route path="/einkauf" element={<Einkauf />} />
         <Route path="/mehr/salat" element={<SalatMischung />} />
         <Route path="/werkstatt" element={<Werkstatt />} />

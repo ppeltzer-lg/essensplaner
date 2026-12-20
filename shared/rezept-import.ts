@@ -1,4 +1,5 @@
 // Gemeinsame Typen für den Rezept-Import (App + Server-Teil unter /functions)
+import type { Kosten } from './entdecken'
 
 export const IMPORT_EINHEITEN = ['g', 'kg', 'ml', 'l', 'Stück', 'EL', 'TL', 'Prise', 'Bund', 'Dose', 'Glas', 'Packung'] as const
 
@@ -9,7 +10,7 @@ export type ImportKatalog = {
 }
 
 export type ImportAnfrage =
-  | { art: 'link'; url: string; katalog: ImportKatalog }
+  | { art: 'link'; url: string; katalog: ImportKatalog; /** Immer mit Claude auslesen (übersetzen, umrechnen, einordnen) */ ki?: boolean }
   | { art: 'foto'; bilder: { media_type: 'image/jpeg' | 'image/png' | 'image/webp'; data: string }[]; katalog: ImportKatalog }
 
 /** Rezept so, wie es strukturiert (schema.org) auf der Seite steht – noch ungeprüft */
@@ -56,5 +57,5 @@ export type KiRezept = {
 
 export type ImportAntwort =
   | { art: 'strukturiert'; quelle: string; roh: RohRezept }
-  | { art: 'ki'; quelle: string | null; rezept: KiRezept; bild_url: string | null }
+  | { art: 'ki'; quelle: string | null; rezept: KiRezept; bild_url: string | null; kosten?: Kosten }
   | { art: 'fehler'; meldung: string }
