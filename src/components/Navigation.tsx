@@ -1,10 +1,11 @@
 import { NavLink, useLocation } from 'react-router-dom'
+import { AutoSymbol } from './EinkaufsAuto'
 
 const eintraege = [
   { to: '/', ico: '🏠', text: 'Start' },
   { to: '/plan', ico: '📅', text: 'Plan' },
   { to: '/rezepte', ico: '📖', text: 'Rezepte' },
-  { to: '/einkauf', ico: '🛒', text: 'Einkauf' },
+  { to: '/einkauf', ico: <AutoSymbol />, text: 'Einkauf' },
   { to: '/mehr', ico: '⚙️', text: 'Mehr' },
 ]
 

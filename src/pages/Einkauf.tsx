@@ -8,6 +8,7 @@ import { alsDatum, wochentag } from '../lib/plan'
 import { normal } from '../lib/rezepte'
 import { useEinkauf, type Verbindung } from '../lib/useEinkauf'
 import Wichtel from '../components/Wichtel'
+import { AutoSymbol, AutoZuhause, Landstrasse } from '../components/EinkaufsAuto'
 
 type Z = Zeile | EigeneZeile
 
@@ -152,9 +153,9 @@ export default function Einkauf() {
       {fehler && <div className="error">{fehler}</div>}
 
       {gesamt > 0 && (
-        <div className="fortschritt" aria-label={`${fertig} von ${gesamt} erledigt`}>
-          <span>{offen.length === 0 ? 'Alles erledigt 🎉' : `${fertig} von ${gesamt} erledigt`}</span>
-          <div className="balken"><b style={{ width: `${(fertig / gesamt) * 100}%` }} /></div>
+        <div className="strassenfortschritt">
+          <Landstrasse erledigt={fertig} gesamt={gesamt} />
+          <span className="fortschritt">{offen.length === 0 ? 'Alles erledigt 🎉' : `${fertig} von ${gesamt} erledigt`}</span>
         </div>
       )}
 
@@ -185,8 +186,8 @@ export default function Einkauf() {
 
       {offen.length === 0 && gesamt > 0 && (
         <div className="card center stack fertigkarte">
-          <span style={{ fontSize: 56 }} aria-hidden>🎉</span>
-          <h2>Alles im Wagen!</h2>
+          <AutoZuhause />
+          <h2>Alles im Wagen! 🎉</h2>
           <p className="muted">Gut gemacht. Neue Gerichte im Plan erscheinen hier automatisch.</p>
         </div>
       )}
@@ -223,7 +224,7 @@ export default function Einkauf() {
       {wagen.length > 0 && (
         <section className="erledigt">
           <button type="button" className="erl-kopf" aria-expanded={zeigeWagen} onClick={() => setZeigeWagen(!zeigeWagen)}>
-            <span aria-hidden>🛒</span> Im Wagen <small>{wagen.length}</small><span className={`vc-pfeil${zeigeWagen ? ' auf' : ''}`} aria-hidden>›</span>
+            <AutoSymbol className="klein" /> Im Wagen <small>{wagen.length}</small><span className={`vc-pfeil${zeigeWagen ? ' auf' : ''}`} aria-hidden>›</span>
           </button>
           {zeigeWagen && <ul className="card">{wagen.map((z) => <ListenZeile key={z.key} z={z} setze={setze} entfernen={entfernen} merke={merkeStelle} />)}</ul>}
         </section>
