@@ -5,6 +5,8 @@ import { IMPORT_EINHEITEN, type ImportKatalog, type KiRezept } from '../shared/r
 import { addiere, leer } from './kosten'
 
 export const MODELL = 'claude-opus-5-5'
+/** Für einfache Aufgaben (Suchen, Übersetzen von schon strukturierten Rezepten): ein Vielfaches günstiger */
+export const KLEINES_MODELL = 'claude-haiku-5-5'
 
 const zahlOderNull = { anyOf: [{ type: 'number' }, { type: 'null' }] }
 const ganzOderNull = { anyOf: [{ type: 'integer' }, { type: 'null' }] }
@@ -90,13 +92,14 @@ export async function rezeptMitClaude(
   schluessel: string,
   katalog: ImportKatalog,
   inhalt: Anthropic.Beta.BetaContentBlockParam[],
+  modell: string = MODELL,
 ): Promise<{ rezept: KiRezept; kosten: Kosten }> {
   const client = new Anthropic({ apiKey: schluessel, maxRetries: 1 })
   const antwort = await client.beta.messages.create({
-    model: MODELL,
+    model: modell,
     max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
+    // Haiku kennt keine Ausweichmodelle, die großen Modelle schon
+    ...(modell === MODELL ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: schema(katalog) } },
     system: anweisung(katalog),
     messages: [{ role: 'user', content: inhalt }],
@@ -104,5 +107,5 @@ export async function rezeptMitClaude(
   if (antwort.stop_reason === 'refusal') throw new Error('Claude konnte dieses Rezept nicht auslesen.')
   if (antwort.stop_reason === 'max_tokens') throw new Error('Das Rezept war zu lang zum Auslesen.')
   const text = antwort.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('')
-  return { rezept: JSON.parse(text) as KiRezept, kosten: addiere(leer(MODELL), antwort) }
+  return { rezept: JSON.parse(text) as KiRezept, kosten: addiere(leer(modell), antwort) }
 }
