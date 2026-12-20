@@ -1,6 +1,8 @@
 // Rezept mit Claude auslesen (Foto einer Kochbuchseite, Zettel oder Seitentext)
 import Anthropic from '@anthropic-ai/sdk'
+import type { Kosten } from '../shared/entdecken'
 import { IMPORT_EINHEITEN, type ImportKatalog, type KiRezept } from '../shared/rezept-import'
+import { addiere, leer } from './kosten'
 
 export const MODELL = 'claude-opus-5-5'
 
@@ -59,6 +61,7 @@ Zutaten:
 - Umrechnen: Tasse/Cup → bei Flüssigkeit 250 ml, sonst in g (Mehl 125 g, Zucker 200 g, Reis 190 g, Haferflocken 90 g, sonst sinnvoll schätzen). Handvoll → g (Blattgemüse/Kräuter ca. 30 g, Nüsse ca. 30 g). Zehe → Stück mit notiz "Zehe". Messerspitze → Prise. Becher → g oder ml laut Packungsgröße (z. B. Sahne/Schmand 200 g). Scheibe → Stück. Unzen/Pfund/°F → metrisch.
 - Mengen als Zahl (½ → 0.5). "nach Belieben", "etwas", "n. B." → menge null, notiz "nach Belieben".
 - Zusätze wie "gewürfelt", "rot", "frisch", "(400 g)" kommen in "notiz". "original" = die Zeile genau so, wie sie in der Quelle steht.
+- Ist eine Zutat in deutschen Supermärkten schwer zu bekommen, nenne in "notiz" einen gängigen Ersatz (z. B. "Ersatz: Petersilie") und erwähne das im "hinweis".
 - "abteilung": wo man es im Supermarkt findet. "grundvorrat": true nur für Dinge, die man fast immer im Haus hat (Salz, Pfeffer, Öl, Zucker, Mehl, Wasser, getrocknete Standardgewürze, Brühe-Pulver).
 
 Weiteres:
@@ -87,7 +90,7 @@ export async function rezeptMitClaude(
   schluessel: string,
   katalog: ImportKatalog,
   inhalt: Anthropic.Beta.BetaContentBlockParam[],
-): Promise<KiRezept> {
+): Promise<{ rezept: KiRezept; kosten: Kosten }> {
   const client = new Anthropic({ apiKey: schluessel, maxRetries: 1 })
   const antwort = await client.beta.messages.create({
     model: MODELL,
@@ -101,5 +104,5 @@ export async function rezeptMitClaude(
   if (antwort.stop_reason === 'refusal') throw new Error('Claude konnte dieses Rezept nicht auslesen.')
   if (antwort.stop_reason === 'max_tokens') throw new Error('Das Rezept war zu lang zum Auslesen.')
   const text = antwort.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('')
-  return JSON.parse(text) as KiRezept
+  return { rezept: JSON.parse(text) as KiRezept, kosten: addiere(leer(MODELL), antwort) }
 }

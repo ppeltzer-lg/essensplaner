@@ -915,3 +915,150 @@ h2 .stift { width: 30px; height: 30px; font-size: 13px; }
   .we-raster { grid-template-columns: 1fr; }
   .ws-schmal { display: block; padding: 10px; }
 }
+
+/* =====================================================================
+   Entdecken
+   ===================================================================== */
+.entdeckband {
+  display: flex; align-items: center; gap: 14px; text-decoration: none; color: #3a2a00;
+  padding: 14px 18px; border-radius: var(--radius); box-shadow: var(--shadow);
+  background: linear-gradient(120deg, var(--sbg), #ffe08a 60%, var(--saf));
+  transition: transform .15s;
+}
+:root[data-theme='dark'] .entdeckband { background: linear-gradient(120deg, #3d3012, #5a4512 60%, #8a6a10); color: #fde6a6; }
+:root[data-theme='dark'] .entdeckband .ico { background: rgba(0,0,0,.25); }
+.entdeckband:active { transform: scale(.98); }
+.entdeckband .ico { font-size: 28px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 15px; background: rgba(255,255,255,.55); flex: none; }
+.entdeckband b { font-family: var(--head); font-size: 18px; display: block; }
+.entdeckband small { font-size: 14px; opacity: .85; }
+.entdeckband > span:last-child { margin-left: auto; font-size: 24px; opacity: .6; }
+
+.entdeckkacheln { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.entdeckkachel {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; cursor: pointer;
+  background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 20px; padding: 14px;
+  font: inherit; transition: border-color .15s, transform .1s, background .15s;
+}
+.entdeckkachel:active { transform: scale(.97); }
+.entdeckkachel .ico { font-size: 28px; line-height: 1; }
+.entdeckkachel b { font-family: var(--head); font-size: 16.5px; line-height: 1.2; }
+.entdeckkachel small { font-size: 13px; color: var(--soft); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.entdeckkachel.an { border-color: var(--tom); background: var(--tsoft); }
+.wunschkarte { border-width: 2px; }
+.wunschkarte.an { border-color: var(--tom); }
+.wunschkarte textarea { resize: vertical; min-height: 64px; }
+.grossknopf { padding: 17px 20px; font-size: 19px; }
+
+.wahlzeile {
+  display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; cursor: pointer; text-decoration: none;
+  background: var(--bg); color: var(--ink); border: 2px solid var(--line); border-radius: 16px; padding: 11px 14px; font: inherit;
+}
+.wahlzeile .ico { font-size: 24px; flex: none; }
+.wahlzeile b { display: block; font-family: var(--head); font-size: 16px; }
+.wahlzeile small { color: var(--soft); font-size: 13.5px; }
+.wahlzeile.an { border-color: var(--tom); background: var(--tsoft); }
+a.wahlzeile:active { border-color: var(--tom); }
+
+.mehrwie { padding: 6px 16px; }
+.mehrwie.offen { padding-bottom: 16px; }
+.mehrwie-knopf {
+  display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 10px 0;
+  font: inherit; color: var(--ink); cursor: pointer; text-align: left;
+}
+.mehrwie-knopf b { font-family: var(--head); font-size: 17px; }
+.mehrwie-knopf .pfeil { margin-left: auto; color: var(--soft); }
+
+/* Suche läuft */
+.suchlauf { padding: 30px 22px; }
+.wichtel-sucht { animation: wippen 1.6s ease-in-out infinite; }
+.suchschritte { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; min-height: 60px; }
+.suchschritte li { font-size: 14.5px; color: var(--soft); animation: rein .3s ease both; }
+.suchschritte li.aktuell { color: var(--ink); font-weight: 700; }
+.suchschritte li.aktuell::after { content: ' …'; animation: blinken 1.2s steps(2) infinite; }
+@keyframes blinken { 50% { opacity: 0; } }
+
+/* Ergebnis */
+.page.breit { max-width: 1040px; }
+.ergebnis-titel b { font-family: var(--head); font-size: 19px; }
+.kostenzeile b { color: var(--ink); }
+.fundgitter { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 560px) { .fundgitter { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 900px) { .fundgitter { grid-template-columns: repeat(3, 1fr); } }
+.fundkarte {
+  display: flex; flex-direction: column; overflow: hidden; background: var(--card);
+  border: 2.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  animation: rein .35s ease both; transition: border-color .15s;
+}
+.fundkarte.an { border-color: var(--tom); }
+.fundkarte.h-ok { border-color: var(--herb); }
+.fundkarte.h-fehler { border-color: var(--saf); }
+.fundwahl { display: flex; flex-direction: column; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; flex: 1; }
+.fundwahl:disabled { cursor: default; opacity: 1; }
+.fundkarte .bildrahmen { aspect-ratio: 16 / 10; background: var(--chip); }
+.fundkarte .bildrahmen img { object-fit: cover; }
+.fundplatzhalter { display: grid; place-items: center; font-size: 46px; background: var(--chip); }
+.fundplatzhalter.laedt { background: linear-gradient(100deg, var(--chip) 30%, var(--line) 50%, var(--chip) 70%); background-size: 300% 100%; animation: schimmer 1.3s linear infinite; }
+@keyframes schimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.fundhaken {
+  position: absolute; top: 10px; right: 10px; width: 34px !important; height: 34px !important; border-radius: 99px;
+  display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #fff;
+  background: rgba(0,0,0,.28); border: 2.5px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.fundkarte.an .fundhaken { background: var(--tom); }
+.fundkarte.h-ok .fundhaken { background: var(--herb); }
+.fundkarte.h-fehler .fundhaken, .fundkarte.h-doppelt .fundhaken { background: var(--saf); color: #3a2a00; }
+.sprachmarke {
+  position: absolute; left: 10px; bottom: 10px; width: auto !important; height: auto !important;
+  background: rgba(255,255,255,.92); color: #2a1d18; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+}
+.fundinhalt { padding: 12px 14px 4px; display: flex; flex-direction: column; gap: 6px; }
+.fundinhalt b { font-family: var(--head); font-size: 18px; line-height: 1.2; }
+.fundinhalt p { margin: 0; }
+.fundinhalt .chip.klein { font-size: 12.5px; padding: 3px 9px; }
+.fundinhalt .warum { color: var(--soft); font-style: italic; }
+.fundfuss { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 14px 12px; flex-wrap: wrap; }
+.fundfuss a { font-weight: 700; text-decoration: none; margin-left: auto; }
+.fehlertext { color: var(--tom); }
+.auswahlleiste {
+  position: sticky; bottom: calc(env(safe-area-inset-bottom) + 86px); z-index: 5;
+  display: flex; gap: 10px; padding: 10px; border-radius: 20px;
+  background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.auswahlleiste .btn:last-child { flex: 1; }
+.fertigkarte { border-color: var(--herb); }
+
+/* Einstellungen: Entdecken */
+.kostensumme { font-family: var(--head); font-size: 34px; font-weight: 800; margin: 0; }
+.kostenzeilen { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+.kategoriezeile { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; flex-wrap: wrap; }
+.kategoriezeile .ico { font-size: 26px; flex: none; }
+.kategoriezeile .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kategoriezeile .text b { font-family: var(--head); }
+.kategoriezeile .text small { font-size: 13.5px; }
+.kategoriezeile .knoepfe { display: flex; }
+.kategoriezeile .mini:disabled { opacity: .3; cursor: default; }
+.loeschzeile { width: 100%; justify-content: flex-end; }
+.emojifeld { width: 64px; flex: none; text-align: center; font-size: 22px; padding-left: 8px; padding-right: 8px; }
+.tile.saf .ico { background: var(--sbg); }
+@media (max-width: 559px) {
+  .fundwahl { flex-direction: row; align-items: stretch; }
+  .fundkarte .bildrahmen { aspect-ratio: auto; width: 36%; min-height: 150px; flex: none; }
+  .fundinhalt { padding: 10px 12px 2px; min-width: 0; gap: 4px; }
+  .fundinhalt b { font-size: 16.5px; }
+  .fundinhalt > p.klein:not(.warum) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .fundinhalt .warum { display: none; }
+  .fundhaken { top: 8px; right: auto; left: 8px; width: 30px !important; height: 30px !important; font-size: 16px; }
+  .sprachmarke { left: 6px; bottom: 6px; font-size: 11px; padding: 2px 7px; }
+  .fundfuss { padding: 6px 12px 10px; }
+}
+.auswahlleiste .btn.ghost { flex: none; padding-left: 16px; padding-right: 16px; }
+@media (max-width: 559px) {
+  .kategoriezeile .knoepfe { width: 100%; justify-content: flex-end; margin-top: -4px; }
+}
+.fertigkarte > b { font-family: var(--head); font-size: 19px; }
+@media (max-width: 559px) {
+  .entdeckkachel { padding: 12px; }
+  .entdeckkachel .ico { font-size: 24px; }
+  .entdeckkachel small { -webkit-line-clamp: 2; }
+}

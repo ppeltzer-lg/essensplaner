@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase, fehlertext } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { ladeDesign, speichereDesign, type Design } from '../lib/theme'
+import { dollar, ladeMonatskosten, type Monatskosten } from '../lib/kosten'
 import { beobachteInstallation, installieren, kannInstallieren, laeuftAlsApp } from '../lib/install'
 
 export default function Einstellungen() {
@@ -14,6 +15,9 @@ export default function Einstellungen() {
   const [pwMeldung, setPwMeldung] = useState<{ ok: boolean; text: string } | null>(null)
   const [kopiert, setKopiert] = useState(false)
   const [, neuZeichnen] = useState(0)
+  const [kosten, setKosten] = useState<Monatskosten | null>(null)
+
+  useEffect(() => { ladeMonatskosten().then(setKosten).catch(() => {}) }, [])
 
   useEffect(() => beobachteInstallation(() => neuZeichnen((n) => n + 1)), [])
 
@@ -67,6 +71,14 @@ export default function Einstellungen() {
       <Link to="/werkstatt" className="tile herb">
         <span className="ico" aria-hidden>🖥️</span>
         <span><b>Rezept-Werkstatt</b><small>Am PC: Zutaten, Schritte und Fotos in einem Rutsch pflegen</small></span>
+        <span className="badge">›</span>
+      </Link>
+
+      <Link to="/mehr/entdecken" className="tile saf">
+        <span className="ico" aria-hidden>✨</span>
+        <span><b>Entdecken & KI-Kosten</b><small>{kosten
+          ? `Diesen Monat: ${dollar(kosten.summe)} · Kategorien fürs Entdecken`
+          : 'Kategorien fürs Entdecken, Kosten der KI'}</small></span>
         <span className="badge">›</span>
       </Link>
 
