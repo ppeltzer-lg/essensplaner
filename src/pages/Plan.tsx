@@ -328,8 +328,8 @@ export default function Plan() {
                 </div>
                 <div className="v-text">
                   {'sammlung' in v ? <span className="v-eigen">📌 Eure Wahl</span>
-                    : v.art === 'neu'
-                      ? <span className="v-lange">✨ {v.zuletzt === 'noch nie geplant' ? 'Mal was Neues probieren' : 'Braucht noch Sterne'}</span>
+                    : v.art === 'neu' && v.zuletzt !== 'noch nie geplant'
+                      ? <span className="v-lange">✨ Braucht noch Sterne</span>
                       : v.art === 'lange'
                         ? <span className="v-lange">✨ Lange nicht gegessen</span>
                         : <span className="v-eigen">★ Aus eurer Sammlung</span>}
