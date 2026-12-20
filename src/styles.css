@@ -1065,3 +1065,107 @@ a.wahlzeile:active { border-color: var(--tom); }
   .entdeckkachel .ico { font-size: 24px; }
   .entdeckkachel small { -webkit-line-clamp: 2; }
 }
+
+/* ---------- Startseite: Kopfbereich mit Küchenfenster ---------- */
+.hero.kuechenkopf { --fb: min(38%, 200px); min-height: 200px; padding: 22px 18px 22px; }
+.hero.kuechenkopf > * { position: absolute; padding-right: 0; }
+.hero.kuechenkopf > .kopf-text { padding-right: calc(var(--fb) + 22px); position: relative; z-index: 3; }
+.hero.kuechenkopf h1 { font-size: 27px; }
+.hero.kuechenkopf .kicker { color: #fff; opacity: .85; font-size: 12.5px; }
+.kuechenkopf .fenster { position: absolute; right: 14px; top: 14px; bottom: 26px; width: var(--fb); z-index: 1; }
+.kuechenkopf .scheibe { position: absolute; inset: 0; border-radius: 16px 16px 6px 6px; overflow: hidden; }
+.kuechenkopf .rahmen {
+  position: absolute; inset: 0; border-radius: 16px 16px 6px 6px; border: 7px solid #f3e6d6;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .06), 0 3px 10px rgba(60, 10, 5, .25);
+}
+.kuechenkopf .rahmen::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #f3e6d6; }
+.kuechenkopf .rahmen::after { content: ''; position: absolute; top: 44%; left: 0; right: 0; height: 6px; background: #f3e6d6; }
+.kuechenkopf .sims { position: absolute; right: 6px; bottom: 16px; width: calc(var(--fb) + 16px); height: 12px; border-radius: 5px; background: #e6d2bb; z-index: 2; box-shadow: 0 4px 8px rgba(60, 10, 5, .25); }
+.kopf-wichtel {
+  position: absolute; right: calc(14px + var(--fb) * .5 - 34px); bottom: 6px; width: 80px; z-index: 4;
+  filter: drop-shadow(0 6px 8px rgba(60, 10, 5, .3)); animation: wichtel-gucken 5s ease-in-out infinite;
+}
+.kopf-wichtel svg { display: block; width: 100%; height: auto; }
+.w-dampf { animation: dampf 3s ease-in-out infinite; }
+.w-dampf2 { animation-delay: 1.4s; }
+@keyframes dampf { 0%, 100% { opacity: .35; transform: translateY(0); } 50% { opacity: .9; transform: translateY(-6px); } }
+
+/* Ausblick */
+.ausblick { position: absolute; inset: 0; transition: background 1s; }
+.landschaft { position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; }
+.gestirn { position: absolute; border-radius: 50%; }
+.sonne-morgen { left: 16%; top: 38%; width: 26px; height: 26px; background: #ffe3a3; box-shadow: 0 0 24px 8px rgba(255, 214, 140, .55); }
+.sonne-tag { right: 14%; top: 10%; width: 24px; height: 24px; background: #fff5c9; box-shadow: 0 0 22px 7px rgba(255, 245, 200, .6); }
+.sonne-abend { left: 20%; top: 40%; width: 32px; height: 32px; background: #ffb36b; box-shadow: 0 0 28px 10px rgba(255, 150, 90, .5); }
+.mond { right: 16%; top: 12%; width: 20px; height: 20px; background: transparent; box-shadow: inset -6px 3px 0 0 #fff3d1; filter: drop-shadow(0 0 6px rgba(255, 240, 200, .5)); }
+.ab-stern { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: funkeln 3.4s ease-in-out infinite; }
+@keyframes funkeln { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.wolke { position: absolute; top: 18%; width: 34px; height: 12px; border-radius: 99px; background: rgba(255, 255, 255, .6); animation: zieh 40s linear infinite; animation-delay: -10s; }
+.wolke::before { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: inherit; left: 7px; top: -8px; }
+.wolke.w2 { top: 34%; width: 26px; opacity: .7; animation-delay: -30s; animation-duration: 55s; }
+@keyframes zieh { from { transform: translateX(-50px); } to { transform: translateX(240px); } }
+.teilchen { position: absolute; inset: 0; }
+.ausblick .p { position: absolute; top: -12px; animation: fall linear infinite; }
+.ausblick .p.flocke { width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+.ausblick .p.blatt { width: 10px; height: 7px; border-radius: 0 80% 0 80%; }
+.ausblick .p.bluete { width: 7px; height: 7px; border-radius: 50% 50% 50% 0; background: #ffd6e3; }
+.ausblick .p.funke { width: 4px; height: 4px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 8px 2px rgba(255, 220, 110, .7); animation-name: schwirren; animation-timing-function: ease-in-out; }
+@keyframes fall {
+  0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(8px, 45px) rotate(80deg); }
+  50% { transform: translate(-5px, 90px) rotate(160deg); } 75% { transform: translate(7px, 135px) rotate(250deg); }
+  100% { transform: translate(0, 180px) rotate(340deg); }
+}
+@keyframes schwirren { 0%, 100% { transform: translate(0, 0); opacity: .2; } 50% { transform: translate(9px, -14px); opacity: 1; } }
+
+/* Fensterbank */
+.deko { position: absolute; right: calc(14px + var(--fb) - 52px); bottom: 26px; width: 44px; height: 50px; z-index: 3; }
+.deko i { position: absolute; display: block; }
+.kerze::before { content: ''; position: absolute; left: 16px; bottom: 0; width: 12px; height: 26px; border-radius: 3px; background: #fff4e0; }
+.kerze .flamme { left: 19px; bottom: 27px; width: 6px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #ffcf5a; box-shadow: 0 0 14px 6px rgba(255, 200, 90, .55); animation: flackern 2.6s ease-in-out infinite; }
+@keyframes flackern { 0%, 100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+.kraeuter .toepfchen { left: 8px; bottom: 0; width: 28px; height: 20px; border-radius: 0 0 8px 8px; background: #c46a3c; }
+.kraeuter .busch { left: 0; bottom: 16px; width: 44px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 30% 40%, #78c16c 0 30%, transparent 31%), radial-gradient(circle at 70% 35%, #5fa65a 0 32%, transparent 33%), radial-gradient(circle at 50% 70%, #6cbf6a 0 34%, transparent 35%); }
+.tomaten { display: flex; align-items: flex-end; gap: 2px; }
+.tomaten i { position: static; width: 16px; height: 15px; border-radius: 50%; background: #e0402a; box-shadow: inset -3px -2px 0 rgba(0, 0, 0, .12); }
+.tomaten i:nth-child(2) { width: 13px; height: 12px; background: #f0563c; }
+.kuerbis::before { content: ''; position: absolute; left: 4px; bottom: 0; width: 38px; height: 26px; border-radius: 45%; background: radial-gradient(ellipse at 50% 50%, #f08a2a 0 60%, #c9641a 100%); }
+.kuerbis .stiel { left: 21px; bottom: 24px; width: 5px; height: 8px; border-radius: 2px; background: #5f7a2a; }
+@media (prefers-reduced-motion: reduce) {
+  .kopf-wichtel, .w-dampf, .ab-stern, .wolke, .ausblick .p, .kerze .flamme { animation: none; }
+  .ausblick .p { top: auto; } .ausblick .p:nth-child(odd) { top: 30%; } .ausblick .p:nth-child(even) { top: 60%; }
+}
+
+/* ---------- Wochenleiste ---------- */
+.woche { padding: 14px 12px 8px; }
+.woche-kopf { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 6px; }
+.woche-kopf h2 { font-size: 19px; }
+.teilen-knopf {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; min-height: 38px;
+  background: var(--tsoft); color: var(--tom); font-family: var(--head); font-weight: 700; font-size: 15px; border-radius: 99px; padding: 6px 14px;
+}
+.teilen-knopf:disabled { opacity: .5; }
+.wtag {
+  display: grid; grid-template-columns: 46px 42px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 7px 6px; border-radius: 14px; text-decoration: none; color: inherit;
+}
+.wtag + .wtag { border-top: 1px dashed var(--line); }
+.wtag.heute { background: var(--tsoft); }
+.wtag.heute, .wtag.heute + .wtag { border-top-color: transparent; }
+.wtag:active { transform: scale(.99); }
+.wtag .wt { font-family: var(--head); font-weight: 800; font-size: 14px; line-height: 1.1; text-align: center; color: var(--soft); }
+.wtag .wt small { display: block; font-weight: 600; font-size: 12px; }
+.wtag.heute .wt { color: var(--tom); }
+.wfoto { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+.wfoto > * { width: 100%; height: 100%; }
+.wfoto .teller-emoji { font-size: 19px; }
+.wfoto.leer { border: 2px dashed var(--line); color: var(--soft); font-size: 17px; }
+.wname { display: flex; flex-direction: column; min-width: 0; }
+.wname b { font-family: var(--head); font-weight: 700; font-size: 15.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wname b.offen { color: var(--tom); }
+.wname small { color: var(--soft); font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.woche-laedt i { display: block; height: 46px; margin: 6px 4px; border-radius: 12px; background: var(--chip); animation: pulsieren 1.4s ease-in-out infinite; }
+@keyframes pulsieren { 50% { opacity: .5; } }
+.teilen-sheet { overflow-y: auto; }
+.teilen-vorschau { display: grid; place-items: center; min-height: 200px; }
+.teilen-vorschau img { width: 100%; max-width: 340px; border-radius: 16px; box-shadow: var(--shadow); }
+.textlink { border: 0; background: none; color: var(--soft); font-weight: 700; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 6px; }

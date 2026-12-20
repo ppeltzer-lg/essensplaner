@@ -4,6 +4,7 @@ import { useFrisch } from './lib/frisch'
 import { stammdatenNeuLaden } from './lib/stammdaten'
 import { AuthProvider, useAuth } from './lib/auth'
 import { istEingerichtet } from './lib/supabase'
+import { ladeseiteWeg } from './lib/ladeseite'
 import Anmelden from './pages/Anmelden'
 import HaushaltEinrichten from './pages/HaushaltEinrichten'
 import Start from './pages/Start'
@@ -23,6 +24,7 @@ import Entdecken from './pages/Entdecken'
 import EntdeckenEinstellungen from './pages/EntdeckenEinstellungen'
 
 function NochNichtEingerichtet() {
+  useEffect(() => { ladeseiteWeg() }, [])
   return (
     <div className="auth">
       <div className="card stack center">
@@ -49,6 +51,9 @@ function Inhalt() {
     letzterHaushalt.current = id
     if (id && (frisch || gewechselt)) stammdatenNeuLaden().catch(() => {})
   }, [frisch, haushalt?.id])
+
+  // Ladeseite (in index.html) ausblenden, sobald klar ist, wer angemeldet ist
+  useEffect(() => { if (!laedt) ladeseiteWeg() }, [laedt])
 
   if (laedt) return <div className="spinner" aria-label="Lädt" />
   if (!session) return <Anmelden />
