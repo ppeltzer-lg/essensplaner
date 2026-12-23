@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import { SterneAnzeige } from '../components/Sterne'
+import { useAuth } from '../lib/auth'
 import { useFrisch } from '../lib/frisch'
+import { abstandOben, liesStelle, merkeStelle, vergissStelle } from '../lib/listenstelle'
 import { ladeWertungen, wertungVon, type Wertung } from '../lib/bewertungen'
 import { AUFWAND, GRUPPEN, MAHLZEITEN, ladeRezepte, normal, zeitText, type Aufwand, type Mahlzeit, type RezeptKurz } from '../lib/rezepte'
 import { useStammdaten } from '../lib/stammdaten'
@@ -11,27 +13,52 @@ import Wichtel from '../components/Wichtel'
 
 const FILTER_KEY = 'essensplaner-rezeptfilter'
 
-type Filter = { suche: string; mahlzeit: Mahlzeit | null; aufwand: Aufwand[]; kategorien: string[]; entwuerfe: boolean }
-const LEER: Filter = { suche: '', mahlzeit: null, aufwand: [], kategorien: [], entwuerfe: false }
+type Sortierung = 'name' | 'neu'
+type Filter = { suche: string; mahlzeit: Mahlzeit | null; aufwand: Aufwand[]; kategorien: string[]; entwuerfe: boolean; sortierung: Sortierung }
+const LEER: Filter = { suche: '', mahlzeit: null, aufwand: [], kategorien: [], entwuerfe: false, sortierung: 'name' }
 
 function ladeFilter(): Filter {
   try { return { ...LEER, ...JSON.parse(sessionStorage.getItem(FILTER_KEY) ?? '{}') } }
   catch { return LEER }
 }
 
+// Zuletzt gezeigte Liste: beim Zurückkommen sofort da, frisch geladen wird trotzdem
+let zuletzt: { haushalt: string; rezepte: RezeptKurz[]; wertungen: Map<string, Wertung> } | null = null
+
 export default function Rezepte() {
+  const haushaltId = useAuth().haushalt!.id
+  const [gemerkt] = useState(() => (zuletzt?.haushalt === haushaltId ? zuletzt : null))
+  const [stelle] = useState(liesStelle)
   const { daten } = useStammdaten()
-  const [rezepte, setRezepte] = useState<RezeptKurz[] | null>(null)
+  const [rezepte, setRezepte] = useState<RezeptKurz[] | null>(gemerkt?.rezepte ?? null)
   const [fehler, setFehler] = useState('')
   const [filter, setFilter] = useState<Filter>(ladeFilter)
   const [panel, setPanel] = useState(false)
 
-  const [wertungen, setWertungen] = useState<Map<string, Wertung>>(new Map())
+  const [wertungen, setWertungen] = useState<Map<string, Wertung>>(gemerkt?.wertungen ?? new Map())
+
+  // Sterne machen Karten höher: erst mit ihnen stimmt die Stelle in der Liste
+  const [sterneDa, setSterneDa] = useState(!!gemerkt)
 
   const frisch = useFrisch()
   useEffect(() => { ladeRezepte().then(setRezepte).catch((e) => setFehler(fehlertext(e))) }, [frisch])
-  useEffect(() => { ladeWertungen().then(setWertungen).catch(() => {}) }, [frisch])
+  useEffect(() => { ladeWertungen().then(setWertungen).catch(() => {}).finally(() => setSterneDa(true)) }, [frisch])
   useEffect(() => { sessionStorage.setItem(FILTER_KEY, JSON.stringify(filter)) }, [filter])
+
+  useEffect(() => { if (rezepte) zuletzt = { haushalt: haushaltId, rezepte, wertungen } }, [haushaltId, rezepte, wertungen])
+
+  // Zurück aus einem Rezept: wieder genau dort weitermachen, wo es angetippt wurde
+  const bereit = !!rezepte && !!daten && sterneDa
+  useLayoutEffect(() => {
+    if (!bereit || !stelle) return
+    const karte = document.querySelector<HTMLElement>(`[data-rezept="${CSS.escape(stelle.id)}"]`)
+    window.scrollTo(0, karte ? abstandOben(karte) - stelle.oben : stelle.y)
+    vergissStelle()
+  }, [bereit, stelle])
+
+  function oeffne(e: MouseEvent<HTMLElement>, id: string) {
+    merkeStelle({ y: window.scrollY, id, oben: abstandOben(e.currentTarget) - window.scrollY })
+  }
 
   const katName = useMemo(() => new Map(daten?.kategorien.map((k) => [k.id, k]) ?? []), [daten])
 
@@ -44,7 +71,7 @@ export default function Rezepte() {
       const g = katName.get(id)?.gruppe
       if (g) jeGruppe.set(g, (jeGruppe.get(g) ?? new Set()).add(id))
     }
-    return rezepte.filter((r) => {
+    const passend = rezepte.filter((r) => {
       if (filter.entwuerfe && !r.entwurf) return false
       if (filter.mahlzeit && r.mahlzeit !== filter.mahlzeit) return false
       if (filter.aufwand.length && !filter.aufwand.includes(r.aufwand)) return false
@@ -54,6 +81,10 @@ export default function Rezepte() {
         ...r.kategorien.map((k) => katName.get(k)?.name ?? '')].join(' '))
       return q.split(/\s+/).every((w) => text.includes(w))
     })
+    // Geladen wird nach Name; bei gleichem Anlagedatum bleibt es dabei
+    return filter.sortierung === 'neu'
+      ? passend.sort((a, b) => Date.parse(b.erstellt_am) - Date.parse(a.erstellt_am))
+      : passend
   }, [rezepte, filter, katName])
 
   const anzahlFilter = filter.aufwand.length + filter.kategorien.length
@@ -145,7 +176,7 @@ export default function Rezepte() {
           ))}
           <div className="row">
             <button type="button" className="btn ghost" style={{ flex: 1 }}
-              onClick={() => setFilter(LEER)}>Zurücksetzen</button>
+              onClick={() => setFilter({ ...LEER, sortierung: filter.sortierung })}>Zurücksetzen</button>
             <button type="button" className="btn" style={{ flex: 1 }} onClick={() => setPanel(false)}>
               {treffer.length} anzeigen
             </button>
@@ -173,11 +204,22 @@ export default function Rezepte() {
         </div>
       )}
 
-      <div className="rezeptgitter">
+      {treffer.length > 1 && (
+        <div className="sortierzeile">
+          <span className="muted klein">{treffer.length} Rezepte</span>
+          <div className="segmented klein" role="group" aria-label="Sortierung">
+            <button type="button" aria-pressed={filter.sortierung === 'name'} onClick={() => setFilter({ ...filter, sortierung: 'name' })}>A–Z</button>
+            <button type="button" aria-pressed={filter.sortierung === 'neu'} onClick={() => setFilter({ ...filter, sortierung: 'neu' })}>Neueste zuerst</button>
+          </div>
+        </div>
+      )}
+
+      <div className={`rezeptgitter ${stelle ? 'ruhig' : ''}`}>
         {treffer.map((r, i) => {
           const kats = r.kategorien.map((k) => katName.get(k)?.name ?? '')
           return (
-            <Link key={r.id} to={`/rezepte/${r.id}`} className="rezeptkarte" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
+            <Link key={r.id} to={`/rezepte/${r.id}`} state={{ ausListe: true }} data-rezept={r.id}
+              onClick={(e) => oeffne(e, r.id)} className="rezeptkarte" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
               <div className="bildrahmen">
                 <RezeptBild pfad={r.foto_url} name={r.name} emoji={gerichtEmoji(r.name, kats, r.mahlzeit)} />
                 <span className={`aufwandpunkt ${r.aufwand}`} title={AUFWAND[r.aufwand].text} />

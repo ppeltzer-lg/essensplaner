@@ -475,7 +475,7 @@ export default function RezeptFormular({ werkstatt }: { werkstatt?: WerkstattAnb
         <div className="field">
           <label htmlFor="zeit">Zeit gesamt</label>
           <div className="einheitfeld"><input id="zeit" className="input" inputMode="numeric" value={zeit}
-            onChange={(e) => setZeit(e.target.value.replace(/\D/g, ''))} placeholder="30" /><span>Min.</span></div>
+            onChange={(e) => setZeit(e.target.value.replace(/\D/g, ''))} placeholder="–" /><span>Min.</span></div>
         </div>
         <div className="field">
           <label htmlFor="ruhe">Ruhezeit <span className="muted">(opt.)</span></label>

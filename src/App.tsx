@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useFrisch } from './lib/frisch'
+import { vergissStelle } from './lib/listenstelle'
 import { stammdatenNeuLaden } from './lib/stammdaten'
 import { AuthProvider, useAuth } from './lib/auth'
 import { istEingerichtet } from './lib/supabase'
@@ -47,10 +48,15 @@ function Inhalt() {
   // Zutaten & Kategorien neu holen, wenn die App zurückkommt oder der Haushalt wechselt
   useEffect(() => {
     const id = haushalt?.id ?? null
+    if (!id) return // abgemeldet: letzten Haushalt behalten, damit ein Kontowechsel auffällt
     const gewechselt = letzterHaushalt.current !== null && letzterHaushalt.current !== id
     letzterHaushalt.current = id
-    if (id && (frisch || gewechselt)) stammdatenNeuLaden().catch(() => {})
+    if (frisch || gewechselt) stammdatenNeuLaden().catch(() => {})
   }, [frisch, haushalt?.id])
+
+  // Wer die Rezepte verlässt, fängt in der Liste wieder oben an
+  const { pathname } = useLocation()
+  useEffect(() => { if (!pathname.startsWith('/rezepte')) vergissStelle() }, [pathname])
 
   // Ladeseite (in index.html) ausblenden, sobald klar ist, wer angemeldet ist
   useEffect(() => { if (!laedt) ladeseiteWeg() }, [laedt])

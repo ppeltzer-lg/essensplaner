@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import RezeptBild, { gerichtEmoji } from '../components/RezeptBild'
 import RezeptBewertung from '../components/RezeptBewertung'
 import { AutoSymbol } from '../components/EinkaufsAuto'
@@ -46,6 +46,8 @@ export default function RezeptAnsicht() {
   // Aus der Einkaufsliste: ?personen=4&zutat=<id>&von=einkauf
   const [suche] = useSearchParams()
   const ausEinkauf = suche.get('von') === 'einkauf'
+  // Aus der Rezeptliste geöffnet: „←“ geht wie die Zurück-Taste zurück an dieselbe Stelle
+  const ausListe = Boolean((useLocation().state as { ausListe?: boolean } | null)?.ausListe)
   const planPersonen = Number(suche.get('personen')) || 0
   const markZutat = suche.get('zutat')
   const { daten } = useStammdaten()
@@ -130,7 +132,9 @@ export default function RezeptAnsicht() {
         {ausEinkauf
           ? <button type="button" className="rundknopf zurueck" aria-label="Zurück zur Einkaufsliste"
             onClick={() => (window.history.length > 1 ? nav(-1) : nav('/einkauf'))}>←</button>
-          : <Link to="/rezepte" className="rundknopf zurueck" aria-label="Zurück zur Sammlung">←</Link>}
+          : ausListe
+            ? <button type="button" className="rundknopf zurueck" aria-label="Zurück zur Sammlung" onClick={() => nav(-1)}>←</button>
+            : <Link to="/rezepte" className="rundknopf zurueck" aria-label="Zurück zur Sammlung">←</Link>}
         <Link to={`/rezepte/${r.id}/bearbeiten`} className="rundknopf bearbeiten" aria-label="Alles bearbeiten">✎</Link>
         <Link to={`/rezepte/${r.id}/bearbeiten?teil=foto`} className="rundknopf fotostift" aria-label="Foto ändern">📷</Link>
       </div>
