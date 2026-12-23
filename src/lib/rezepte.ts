@@ -48,6 +48,7 @@ export type RezeptKurz = {
   kategorien: string[] // IDs
   zutaten_namen: string[]
   entwurf: boolean
+  erstellt_am: string
 }
 
 export type RezeptZutat = {
@@ -59,7 +60,7 @@ export type RezeptZutat = {
   grundvorrat: boolean
 }
 
-export type Rezept = Omit<RezeptKurz, 'zutaten_namen'> & {
+export type Rezept = Omit<RezeptKurz, 'zutaten_namen' | 'erstellt_am'> & {
   beschreibung: string | null
   ruhezeit_minuten: number | null
   grundportionen: number
@@ -92,7 +93,7 @@ export async function ladeZutaten(): Promise<Zutat[]> {
 
 export async function ladeRezepte(): Promise<RezeptKurz[]> {
   const { data, error } = await supabase.from('rezepte')
-    .select('id, name, foto_url, mahlzeit, aufwand, umfang, aufwaermbar, zeit_minuten, schlagworte, entwurf, rezept_kategorien(kategorie_id), rezept_zutaten(zutaten(name))')
+    .select('id, name, foto_url, mahlzeit, aufwand, umfang, aufwaermbar, zeit_minuten, schlagworte, entwurf, erstellt_am, rezept_kategorien(kategorie_id), rezept_zutaten(zutaten(name))')
     .order('name')
   if (error) throw error
   return (data as unknown as (RezeptKurz & {
