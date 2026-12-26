@@ -199,7 +199,7 @@ type Vehikel = { id: VehikelId; name: string; farbe: string; malen: (f: Toene, o
 
 /** farbe = Vorgabe, box = Ausschnitt fürs kleine Symbol */
 export const VEHIKEL: Vehikel[] = [
-  { id: 'auto', name: 'Unser 206+', farbe: '#1f5fd1', malen: (f, o) => autoInhalt({ ...o, farben: f }), box: '34 4 212 110' },
+  { id: 'auto', name: 'Gürkchen', farbe: '#1f5fd1', malen: (f, o) => autoInhalt({ ...o, farben: f }), box: '34 4 212 110' },
   { id: 'bulli', name: 'Bulli', farbe: '#2a9d98', malen: bulli, box: '28 -4 206 118' },
   { id: 'flitzer', name: 'Sportwagen', farbe: '#d23f27', malen: flitzer, box: '30 12 220 102' },
   { id: 'rad', name: 'Fahrrad', farbe: '#3f8a3a', malen: fahrrad, box: '48 4 194 110' },
