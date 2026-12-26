@@ -20,6 +20,7 @@ import Plan from './pages/Plan'
 import Kalender from './pages/Kalender'
 import Einkauf from './pages/Einkauf'
 import SalatMischung from './pages/SalatMischung'
+import Vehikel from './pages/Vehikel'
 import Werkstatt from './pages/Werkstatt'
 import Entdecken from './pages/Entdecken'
 import EntdeckenEinstellungen from './pages/EntdeckenEinstellungen'
@@ -81,6 +82,7 @@ function Inhalt() {
         <Route path="/mehr/entdecken" element={<EntdeckenEinstellungen />} />
         <Route path="/einkauf" element={<Einkauf />} />
         <Route path="/mehr/salat" element={<SalatMischung />} />
+        <Route path="/mehr/vehikel" element={<Vehikel />} />
         <Route path="/werkstatt" element={<Werkstatt />} />
         <Route path="/mehr" element={<Einstellungen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
