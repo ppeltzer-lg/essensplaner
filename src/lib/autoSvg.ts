@@ -6,7 +6,9 @@
  * Skizzen und Varianten: /mnt/project-files/einkaufsauto/entwuerfe/
  */
 
-const FARBE = {
+export type Toene = { lack: string; schatten: string; glanz: string; unten: string }
+
+export const FARBE = {
   lack: '#1f5fd1', schatten: '#16449a', glanz: '#7fb0f2', unten: '#123a85',
   glas: '#c4dcf5', glasD: '#9fbde3', holm: '#1d2433', reifen: '#262222', felge: '#d3d8df', felgeD: '#8b929c',
   licht: '#fff6d8', rueck: '#c8311f', gummi: '#1b2a45', ink: '#1d2433',
@@ -65,12 +67,12 @@ function tueten(m: number) {
   </g>`
 }
 
-function schild(n: number) {
+function schild(n: number, mast: string) {
   // Dachschild wie beim Pizzataxi: Zahl der offenen Einkäufe
   const x = X(76), y = Y(40.5)
   const t = String(n)
   const b = 30 + (t.length - 1) * 12
-  return `<g class="auto-schild"><rect x="${(x - 2.5).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="5" height="8" fill="${FARBE.schatten}"/>
+  return `<g class="auto-schild"><rect x="${(x - 2.5).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="5" height="8" fill="${mast}"/>
     <rect x="${(x - b / 2).toFixed(1)}" y="${(y - 33).toFixed(1)}" width="${b}" height="26" rx="9" fill="#f6b81c"/>
     <text x="${x.toFixed(1)}" y="${(y - 13.5).toFixed(1)}" text-anchor="middle" font-family="Outfit Variable, Outfit, system-ui, sans-serif" font-weight="800" font-size="19" fill="#5a3a00">${t}</text></g>`
 }
@@ -86,12 +88,15 @@ export type AutoOptionen = {
   schild?: number | null
   /** Scheinwerfer an (nachts / dunkles Design) */
   licht?: boolean
+  /** Lackfarbe mit Schatten und Glanz, sonst unser Blau */
+  farben?: Toene
 }
 
 /** SVG-Inhalt (ohne <svg>-Hülle), Koordinaten: Boden bei y=100, Auto etwa x 37–243 */
 export function autoInhalt(opt: AutoOptionen = {}) {
   const id = `auto${++zaehler}`
   const mini = !!opt.mini
+  const f = opt.farben ?? FARBE
   const t: string[] = []
   if (opt.licht && !mini) {
     t.push(`<defs><linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="#fff3b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs>` +
@@ -100,18 +105,18 @@ export function autoInhalt(opt: AutoOptionen = {}) {
   const g: string[] = []
   g.push(`<clipPath id="${id}k"><path d="${KOERPER}"/></clipPath><clipPath id="${id}u"><rect width="220" height="${UNTEN}"/></clipPath>`)
   g.push(RAEDER.map((x) => `<ellipse cx="${x}" cy="${BODEN - RAD_R}" rx="${(BOGEN_R / K).toFixed(2)}" ry="${BOGEN_R}" fill="#14161c" clip-path="url(#${id}u)"/>`).join(''))
-  g.push(`<path d="${KOERPER}" fill="${FARBE.lack}"/>`)
-  g.push(`<g clip-path="url(#${id}k)"><rect y="80" width="220" height="20" fill="${FARBE.schatten}" opacity=".6"/><rect y="86" width="220" height="8" fill="${FARBE.unten}" opacity=".7"/></g>`)
+  g.push(`<path d="${KOERPER}" fill="${f.lack}"/>`)
+  g.push(`<g clip-path="url(#${id}k)"><rect y="80" width="220" height="20" fill="${f.schatten}" opacity=".6"/><rect y="86" width="220" height="8" fill="${f.unten}" opacity=".7"/></g>`)
   g.push(`<path d="${FENSTER}" fill="${FARBE.glas}"/><path d="${HECKSCHEIBE}" fill="${FARBE.glasD}"/>`)
   if (opt.tueten && !mini) g.push(`<clipPath id="${id}f"><path d="${FENSTER}"/></clipPath><g clip-path="url(#${id}f)">${tueten(opt.tueten)}</g>`)
   g.push(`<path d="${B_SAEULE}" fill="${FARBE.holm}"/>`)
   if (!mini) {
-    g.push(`<path d="${GLANZ}" stroke="${FARBE.glanz}" stroke-width="${sw(2.5)}" fill="none" stroke-linecap="round" opacity=".85"/>`)
-    g.push(`<path d="${TUEREN}" stroke="${FARBE.schatten}" stroke-width="${sw(1.6)}" fill="none" stroke-linecap="round"/>`)
-    g.push(`<rect x="57" y="64" width="6" height="1.8" rx=".9" fill="${FARBE.schatten}"/><rect x="95" y="66.6" width="6" height="1.8" rx=".9" fill="${FARBE.schatten}"/>`)
+    g.push(`<path d="${GLANZ}" stroke="${f.glanz}" stroke-width="${sw(2.5)}" fill="none" stroke-linecap="round" opacity=".85"/>`)
+    g.push(`<path d="${TUEREN}" stroke="${f.schatten}" stroke-width="${sw(1.6)}" fill="none" stroke-linecap="round"/>`)
+    g.push(`<rect x="57" y="64" width="6" height="1.8" rx=".9" fill="${f.schatten}"/><rect x="95" y="66.6" width="6" height="1.8" rx=".9" fill="${f.schatten}"/>`)
     g.push(`<path d="${LEISTE}" stroke="${FARBE.gummi}" stroke-width="${sw(4)}" stroke-linecap="round" clip-path="url(#${id}k)"/>`)
   }
-  g.push(`<path d="${SPIEGEL}" fill="${FARBE.schatten}"/>`)
+  g.push(`<path d="${SPIEGEL}" fill="${f.schatten}"/>`)
   g.push(`<path d="${MAUL}" fill="${FARBE.gummi}" clip-path="url(#${id}k)"/>`)
   g.push(`<path d="${LICHT_V}" fill="${FARBE.licht}"/>`)
   // Pupille im Katzenaugen-Scheinwerfer: zwinkert ab und zu
@@ -119,12 +124,6 @@ export function autoInhalt(opt: AutoOptionen = {}) {
   g.push(`<path d="${RUECK}" fill="${FARBE.rueck}"/>`)
   t.push(`<g transform="matrix(${SX.toFixed(4)} 0 0 ${S.toFixed(4)} ${TX.toFixed(2)} ${TY.toFixed(2)})">${g.join('')}</g>`)
   for (const x of RAEDER) t.push(rad(X(x), Y(BODEN - RAD_R), RAD_R * S, mini))
-  if (opt.schild != null && !mini) t.push(schild(opt.schild))
+  if (opt.schild != null && !mini) t.push(schild(opt.schild, f.schatten))
   return t.join('')
-}
-
-/** Ausschnitt fürs kleine Symbol: Auto + Straßenstrich, Unterkante bündig */
-export const SYMBOL_VIEWBOX = '34 4 212 110'
-export function symbolSvg() {
-  return `<svg viewBox="${SYMBOL_VIEWBOX}" xmlns="http://www.w3.org/2000/svg"><rect class="auto-strasse" x="34" y="104" width="212" height="8" rx="4"/>${autoInhalt({ mini: true })}</svg>`
 }

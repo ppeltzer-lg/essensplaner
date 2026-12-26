@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, fehlertext } from '../lib/supabase'
+import { AutoSymbol } from '../components/EinkaufsAuto'
 import { useAuth } from '../lib/auth'
 import { ladeDesign, speichereDesign, type Design } from '../lib/theme'
 import { dollar, ladeMonatskosten, type Monatskosten } from '../lib/kosten'
@@ -61,6 +62,12 @@ export default function Einstellungen() {
           ))}
         </div>
       </section>
+
+      <Link to="/mehr/vehikel" className="tile saf">
+        <span className="ico" aria-hidden><AutoSymbol /></span>
+        <span><b>Dein Einkaufs-Vehikel</b><small>Auto, Bulli, Fahrrad … und die Farbe dazu</small></span>
+        <span className="badge">›</span>
+      </Link>
 
       <Link to="/mehr/katalog" className="tile herb">
         <span className="ico" aria-hidden>🏷️</span>

@@ -1179,7 +1179,7 @@ a.wahlzeile:active { border-color: var(--tom); }
 .teilen-vorschau img { width: 100%; max-width: 340px; border-radius: 16px; box-shadow: var(--shadow); }
 .textlink { border: 0; background: none; color: var(--soft); font-weight: 700; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 6px; }
 
-/* ---------- Unser blauer 206+ (Einkaufssymbol) ---------- */
+/* ---------- Einkaufs-Vehikel (Vorgabe: unser blauer 206+) ---------- */
 .nur-dunkel { display: none; }
 :root[data-theme='dark'] .nur-dunkel { display: block; }
 :root[data-theme='dark'] .nur-hell { display: none; }
@@ -1187,6 +1187,8 @@ a.wahlzeile:active { border-color: var(--tom); }
 .autosymbol svg { display: block; height: 100%; width: auto; }
 .auto-strasse { fill: #c9b8ae; }
 :root[data-theme='dark'] .auto-strasse { fill: #6b5a52; }
+/* Dünne Fahrradreifen wären im dunklen Design kaum zu sehen */
+:root[data-theme='dark'] .autosymbol .v-reifen { stroke: #a3968f; }
 /* In der Leiste: so hoch wie die Emojis daneben, Unterkante auf deren Grundlinie */
 .nav a span .autosymbol { height: 22px; margin-top: 1px; }
 .nav a span:has(.autosymbol) { height: 1.2em; }
@@ -1215,6 +1217,10 @@ a.wahlzeile:active { border-color: var(--tom); }
 .landstrasse.faehrt .auto-felge { animation: auto-dreh .45s linear infinite; }
 .landstrasse.faehrt .ls-auto svg { animation: auto-wippen .32s ease-in-out infinite; }
 .auto-schild { transform-box: fill-box; transform-origin: 50% 100%; }
+.v-bein { transform-origin: 75px 68px; }
+.landstrasse.faehrt .v-bein.v { animation: wichtel-geht .5s ease-in-out infinite; }
+.landstrasse.faehrt .v-bein.h { animation: wichtel-geht .5s ease-in-out infinite reverse; --w: -38deg; }
+@keyframes wichtel-geht { 50% { transform: rotate(var(--w, 38deg)); } }
 .landstrasse.faehrt .auto-schild { animation: auto-schild .6s ease-in-out infinite; }
 .landstrasse.angekommen .ls-auto svg { animation: auto-huepf .6s ease 2; }
 @keyframes auto-dreh { to { transform: rotate(360deg); } }
@@ -1228,3 +1234,21 @@ a.wahlzeile:active { border-color: var(--tom); }
   .ls-auto { transition: none; }
   .landstrasse *, .ls-auto svg, .auto-auge { animation: none !important; }
 }
+
+/* Auswahl unter Mehr → Dein Einkaufs-Vehikel */
+.vehikelwahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vehikelwahl button {
+  display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 16px; cursor: pointer;
+  border: 2px solid transparent; background: var(--chip); color: var(--ink); font-weight: 700; font-size: 14px;
+}
+.vehikelwahl button[aria-pressed='true'] { border-color: var(--tom); }
+.vehikelwahl .autosymbol { height: 38px; }
+.lackwahl { display: flex; flex-wrap: wrap; gap: 6px; }
+.lackwahl button, .lackwahl label {
+  position: relative; width: 46px; height: 46px; padding: 3px; border-radius: 50%; border: 3px solid transparent; background: none; cursor: pointer;
+}
+.lackwahl .an { border-color: var(--tom); }
+.lackwahl label:focus-within { outline: 2px solid var(--tom); outline-offset: 2px; }
+.lackwahl i { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.lackwahl label i { background: conic-gradient(#d23f27, #f2b01e, #3f8a3a, #2a9d98, #1f5fd1, #c2447a, #d23f27); }
+.lackwahl input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

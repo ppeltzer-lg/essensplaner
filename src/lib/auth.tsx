@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { useFrisch } from './frisch'
 import { supabase } from './supabase'
 
 export type Haushalt = { id: string; name: string; einladungscode: string }
@@ -54,6 +55,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     return () => sub.subscription.unsubscribe()
   }, [ladeHaushalt])
+
+  // Persönliches (z. B. das Einkaufs-Vehikel) steht am Konto: beim Start und nach einer Pause
+  // frisch holen, damit eine Änderung vom anderen Gerät ankommt
+  const frisch = useFrisch()
+  const nutzerId = session?.user.id
+  useEffect(() => {
+    if (!nutzerId) return
+    supabase.auth.getUser().then(({ data }) => {
+      const neu = data.user
+      if (!neu) return // offline: gemerkter Stand gilt weiter
+      setSession((s) => (s && s.user.id === neu.id && (neu.updated_at ?? '') > (s.user.updated_at ?? '') ? { ...s, user: neu } : s))
+    }).catch(() => {})
+  }, [nutzerId, frisch])
 
   const neuLaden = useCallback(() => ladeHaushalt(session), [ladeHaushalt, session])
   const ich = mitglieder.find((m) => m.user_id === session?.user.id) ?? null
